@@ -9,7 +9,8 @@ using VftcDailyReport.MongoMigrator;
 //   dotnet run --project tools/VftcDailyReport.MongoMigrator -- --Mongo "mongodb://root:pw@host:27017/?authSource=admin" --Sql "Server=…"
 //
 // Options (command line --Name value, or environment variable VFTC_Name):
-//   Mongo          MongoDB connection string (required)
+//   Mongo          MongoDB connection string, or
+//   Archive        a mongodump --archive file (.gz or not), read directly — no MongoDB server needed
 //   MongoDatabase  database name; default: the one in the connection string, else "test" (Mongoose's default)
 //   Sql            SQL Server connection string; default: the development LocalDB database
 //   DryRun         true = read and check everything, write nothing
@@ -22,35 +23,43 @@ var config = new ConfigurationBuilder()
     .Build();
 
 var mongoUrl = config["Mongo"];
-if (string.IsNullOrWhiteSpace(mongoUrl))
+var archive = config["Archive"];
+if (string.IsNullOrWhiteSpace(mongoUrl) == string.IsNullOrWhiteSpace(archive))
 {
     Console.Error.WriteLine("""
-        Missing the MongoDB connection string.
+        Give either a MongoDB connection string or a mongodump archive file.
 
         Usage:
           VftcDailyReport.MongoMigrator --Mongo "<mongodb connection string>" [--MongoDatabase test] [--Sql "<sql connection string>"] [--DryRun true]
+          VftcDailyReport.MongoMigrator --Archive "<backup.gz>" [--MongoDatabase test] [--Sql "<sql connection string>"] [--DryRun true]
         """);
     return 2;
 }
 
-var url = MongoUrl.Create(mongoUrl);
-var databaseName = config["MongoDatabase"] ?? url.DatabaseName ?? "test";
 var sql = config["Sql"] ?? "Server=(localdb)\\MSSQLLocalDB;Database=VftcDailyReport;Trusted_Connection=True;TrustServerCertificate=True";
 var dryRun = bool.TryParse(config["DryRun"], out var d) && d;
 
 var shownSql = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(sql);
 shownSql.Remove("Password");
-Console.WriteLine($"MongoDB : {string.Join(", ", url.Servers.Select(s => $"{s.Host}:{s.Port}"))} / {databaseName}");
 Console.WriteLine($"SQL     : {shownSql.ConnectionString}");
 Console.WriteLine(dryRun ? "Mode    : DRY RUN — nothing will be written" : "Mode    : copy");
 Console.WriteLine();
 
-var mongo = new MongoClient(url).GetDatabase(databaseName);
 var dbFactory = new SimpleDbContextFactory(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(sql).Options);
 
 try
 {
-    var report = await new MongoImporter(mongo, dbFactory, dryRun, Console.Out).RunAsync();
+    IDocumentSource source;
+    if (!string.IsNullOrWhiteSpace(archive))
+    {
+        source = new ArchiveSource(archive, config["MongoDatabase"]);
+    }
+    else
+    {
+        var url = MongoUrl.Create(mongoUrl);
+        source = new MongoSource(new MongoClient(url).GetDatabase(config["MongoDatabase"] ?? url.DatabaseName ?? "test"));
+    }
+    var report = await new MongoImporter(source, dbFactory, dryRun, Console.Out).RunAsync();
     return report.Failed > 0 ? 1 : 0;
 }
 catch (Exception ex)

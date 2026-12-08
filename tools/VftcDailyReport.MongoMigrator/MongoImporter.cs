@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using MongoDB.Bson;
-using MongoDB.Driver;
 using VftcDailyReport.Data;
 using VftcDailyReport.Shared.Models;
 using VftcDailyReport.Shared.Services;
@@ -11,10 +10,17 @@ namespace VftcDailyReport.MongoMigrator;
 /// Copies the old Node app's MongoDB data into SQL Server: users first (bcrypt hashes carry over, so passwords keep
 /// working), then every record of the ten modules. Each record's office day is the Nepal date of its createdAt.
 /// </summary>
-public sealed class MongoImporter(IMongoDatabase mongo, IDbContextFactory<AppDbContext> dbFactory, bool dryRun, TextWriter log)
+public sealed class MongoImporter(IDocumentSource mongo, IDbContextFactory<AppDbContext> dbFactory, bool dryRun, TextWriter log)
 {
     /// <summary>An old collection, the item it becomes, and which Mongo field fills which item field.</summary>
-    private sealed record Source(string Collection, string Item, IReadOnlyDictionary<string, string> Fields);
+    /// <param name="Collection">The name Mongoose gives it.</param>
+    /// <param name="Item">The new item's key.</param>
+    /// <param name="Fields">Mongo field → item field.</param>
+    /// <param name="Aliases">Other names it has been found under (e.g. the live database has "pollution").</param>
+    private sealed record Source(string Collection, string Item, IReadOnlyDictionary<string, string> Fields, params string[] Aliases)
+    {
+        public IEnumerable<string> Names => Aliases.Prepend(Collection);
+    }
 
     private static Dictionary<string, string> Map(params string[] pairs) =>
         pairs.Select(p => p.Split('>')).ToDictionary(p => p[0], p => p.Length > 1 ? p[1] : p[0]);
@@ -25,7 +31,7 @@ public sealed class MongoImporter(IMongoDatabase mongo, IDbContextFactory<AppDbC
         new("fitnesses", "fitness", Map("naya", "nabikaran", "pratilipi")),
         new("routepermits", "routePermit", Map("naya", "nabikaran", "pratilipi")),
         new("roadworthinesses", "roadworthiness", Map("roadworthiness_test_done>count")),
-        new("pollutions", "pollution", Map("pass", "fail")),
+        new("pollutions", "pollution", Map("pass", "fail"), "pollution"),
         new("mechanicaltests", "mechanicalTest", Map("count")),
         new("patakes", "patake", Map("count")),
         new("starkayams", "starkayam", Map("naya", "nabikaran")),
@@ -49,9 +55,10 @@ public sealed class MongoImporter(IMongoDatabase mongo, IDbContextFactory<AppDbC
     public async Task<Report> RunAsync()
     {
         var total = new Report();
-        var collections = (await (await mongo.ListCollectionNamesAsync()).ToListAsync()).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        log.WriteLine($"Collections in MongoDB: {string.Join(", ", collections.Order())}");
-        var known = Sources.Select(s => s.Collection).Append("users").ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var collections = (await mongo.CollectionNamesAsync()).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        log.WriteLine($"Reading {mongo.Describe()}");
+        log.WriteLine($"Collections: {string.Join(", ", collections.Order())}");
+        var known = Sources.SelectMany(s => s.Names).Append("users").ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var other in collections.Where(c => !known.Contains(c) && !c.StartsWith("system.")))
             log.WriteLine($"  (not copied: '{other}' is not part of the old app's data)");
         log.WriteLine();
@@ -63,12 +70,14 @@ public sealed class MongoImporter(IMongoDatabase mongo, IDbContextFactory<AppDbC
 
         foreach (var source in Sources)
         {
-            if (!collections.Contains(source.Collection))
+            var found = source.Names.Where(collections.Contains).ToList();
+            if (found.Count == 0)
             {
                 log.WriteLine($"{source.Collection,-24} not in MongoDB — skipped");
                 continue;
             }
-            Add(total, await ImportEntriesAsync(source, users.IdMap, users.FallbackAuthorId));
+            foreach (var name in found)
+                Add(total, await ImportEntriesAsync(source, name, users.IdMap, users.FallbackAuthorId));
         }
 
         log.WriteLine();
@@ -151,7 +160,8 @@ public sealed class MongoImporter(IMongoDatabase mongo, IDbContextFactory<AppDbC
         foreach (var u in existing.Where(u => u.LegacyId is not null)) idMap[u.LegacyId!] = u.Id;
         var byEmail = existing.ToDictionary(u => u.NormalizedEmail);
 
-        var docs = present ? await mongo.GetCollection<BsonDocument>("users").Find(FilterDefinition<BsonDocument>.Empty).ToListAsync() : [];
+        var docs = new List<BsonDocument>();
+        if (present) await foreach (var doc in mongo.ReadAsync("users")) docs.Add(doc);
         var added = new List<(AppUser User, string? CreatedBy)>();
         foreach (var doc in docs)
         {
@@ -251,7 +261,7 @@ public sealed class MongoImporter(IMongoDatabase mongo, IDbContextFactory<AppDbC
 
     #region Records
 
-    private async Task<Report> ImportEntriesAsync(Source source, Dictionary<string, int> users, int fallbackAuthor)
+    private async Task<Report> ImportEntriesAsync(Source source, string collection, Dictionary<string, int> users, int fallbackAuthor)
     {
         var report = new Report();
         var problems = new List<string>();
@@ -267,11 +277,8 @@ public sealed class MongoImporter(IMongoDatabase mongo, IDbContextFactory<AppDbC
 
         var batch = new List<DailyEntry>();
         var unknownAuthors = 0;
-        using var cursor = await mongo.GetCollection<BsonDocument>(source.Collection)
-            .Find(FilterDefinition<BsonDocument>.Empty).SortBy(d => d["_id"]).ToCursorAsync();
-        while (await cursor.MoveNextAsync())
+        await foreach (var doc in mongo.ReadAsync(collection))
         {
-            foreach (var doc in cursor.Current)
             {
                 report.Read++;
                 var legacyId = doc["_id"].ToString()!;
@@ -318,7 +325,7 @@ public sealed class MongoImporter(IMongoDatabase mongo, IDbContextFactory<AppDbC
 
         if (unknownAuthors > 0)
             problems.Insert(0, $"{unknownAuthors} record(s) had an unknown author — credited to the first admin");
-        Print(source.Collection, report, problems);
+        Print(collection, report, problems);
         return report;
     }
 
