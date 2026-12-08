@@ -11,6 +11,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<DailyEntry> Entries => Set<DailyEntry>();
     public DbSet<DailyEntryValue> EntryValues => Set<DailyEntryValue>();
     public DbSet<ReportLine> ReportLines => Set<ReportLine>();
+    public DbSet<LetterPadSettings> LetterPad => Set<LetterPadSettings>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -77,6 +78,14 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             v.HasIndex(x => x.FieldId);
         });
 
+        b.Entity<LetterPadSettings>(l =>
+        {
+            l.ToTable("LetterPad");
+            l.Property(x => x.HeaderContentType).HasMaxLength(40).IsUnicode(false);
+            l.Property(x => x.FooterContentType).HasMaxLength(40).IsUnicode(false);
+            l.Property(x => x.FooterText).HasMaxLength(500);
+        });
+
         b.Entity<ReportLine>(r =>
         {
             r.ToTable("ReportLines");
@@ -91,6 +100,6 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 public sealed class DesignTimeFactory : IDesignTimeDbContextFactory<AppDbContext>
 {
     public AppDbContext CreateDbContext(string[] args) => new(new DbContextOptionsBuilder<AppDbContext>()
-        .UseSqlServer("Server=.\\SQLEXPRESS;Database=VftcDailyReport;Trusted_Connection=True;TrustServerCertificate=True")
+        .UseSqlServer("Server=(localdb)\\MSSQLLocalDB;Database=VftcDailyReport;Trusted_Connection=True;TrustServerCertificate=True")
         .Options);
 }

@@ -107,6 +107,18 @@ public sealed class WebCatalogService(CatalogStore store, WebSessionService sess
         await store.SaveTapasilLinesAsync(await session.GetActorAsync(), lines);
         await broadcaster.PublishSetupAsync(SetupChange.Report);
     }
+
+    public async Task<LetterPadModel> GetLetterPadAsync()
+    {
+        await session.GetActorAsync();
+        return await store.GetLetterPadAsync();
+    }
+
+    public async Task SaveLetterPadAsync(LetterPadModel model)
+    {
+        await store.SaveLetterPadAsync(await session.GetActorAsync(), model);
+        await broadcaster.PublishSetupAsync(SetupChange.LetterPad);
+    }
 }
 
 /// <summary>Forwards live changes to one browser tab's components; stops when the tab's circuit ends.</summary>

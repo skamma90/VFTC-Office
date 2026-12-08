@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Logging;
 using MudBlazor;
 using VftcDailyReport.Shared.Models;
 using VftcDailyReport.Shared.Services;
@@ -17,6 +18,7 @@ public abstract class AppPageBase : ComponentBase, IDisposable
     [Inject] protected AppText T { get; set; } = default!;
     [Inject] protected LanguageState Language { get; set; } = default!;
     [Inject] protected CatalogState Catalog { get; set; } = default!;
+    [Inject] private ILoggerFactory LoggerFactory { get; set; } = default!;
 
     /// <summary>The data-entry items as the admin has set them up.</summary>
     protected ModuleCatalog Items => Catalog.Current;
@@ -56,6 +58,9 @@ public abstract class AppPageBase : ComponentBase, IDisposable
         }
         catch (Exception ex)
         {
+            // A user's mistake (AppException) is just shown; anything else is a bug worth logging.
+            if (ex is not AppException)
+                LoggerFactory.CreateLogger(GetType()).LogError(ex, "Unexpected error on {Page}", GetType().Name);
             Error(T.Describe(ex));
             return false;
         }

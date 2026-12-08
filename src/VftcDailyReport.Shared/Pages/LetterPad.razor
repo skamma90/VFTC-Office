@@ -1,0 +1,144 @@
+@page "/admin/letter-pad"
+@using Microsoft.AspNetCore.Components.Forms
+@inherits AppPageBase
+@inject ICatalogService CatalogService
+
+<PageTitle>@T["Nav_LetterPad"] · @T["OfficeName"]</PageTitle>
+
+@if (!IsAdmin)
+{
+    <NotAllowed />
+}
+else
+{
+    <PageHeader Title="@T["LetterPad_Title"]" Subtitle="@T["LetterPad_Subtitle"]" Icon="@Icons.Material.Filled.Article" Color="#be123c">
+        <Actions>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Save" OnClick="SaveAsync"
+                       Disabled="@(_busy || !_dirty)">@(_busy ? T["Working"] : T["LetterPad_Save"])</MudButton>
+        </Actions>
+    </PageHeader>
+
+    @if (_dirty)
+    {
+        <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-3">@T["Report_Unsaved"]</MudAlert>
+    }
+
+    <MudGrid Spacing="3">
+        <MudItem xs="12" lg="5">
+            @* ── Header ── *@
+            <MudPaper Class="pa-4 panel mb-3" Elevation="0">
+                <div class="panel-title">
+                    <MudIcon Icon="@Icons.Material.Filled.VerticalAlignTop" Color="Color.Primary" />
+                    <span>@T["LetterPad_Header"]</span>
+                    <MudSpacer />
+                    <MudSwitch T="bool" Value="_pad.ShowHeader" ValueChanged="v => { _pad.ShowHeader = v; _dirty = true; }"
+                               Color="Color.Success" Label="@T["LetterPad_Print"]" />
+                </div>
+                <MudText Typo="Typo.caption" Class="muted d-block mb-2">
+                    @(_pad.Header is null ? T["LetterPad_HeaderDefault"] : T["LetterPad_HeaderCustom"])
+                </MudText>
+                <MudStack Row="true" Spacing="2">
+                    <MudFileUpload T="IBrowserFile" Accept="image/png,image/jpeg,image/webp,image/gif" FilesChanged="f => UploadAsync(f, header: true)">
+                        <CustomContent>
+                            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Upload"
+                                       OnClick="@context.OpenFilePickerAsync">@T["LetterPad_Upload"]</MudButton>
+                        </CustomContent>
+                        <SelectedTemplate />
+                    </MudFileUpload>
+                    @if (_pad.Header is not null)
+                    {
+                        <MudButton Variant="Variant.Text" Color="Color.Error" StartIcon="@Icons.Material.Filled.RestartAlt"
+                                   OnClick="() => { _pad.Header = null; _dirty = true; }">@T["LetterPad_UseDefault"]</MudButton>
+                    }
+                </MudStack>
+            </MudPaper>
+
+            @* ── Footer ── *@
+            <MudPaper Class="pa-4 panel" Elevation="0">
+                <div class="panel-title">
+                    <MudIcon Icon="@Icons.Material.Filled.VerticalAlignBottom" Color="Color.Primary" />
+                    <span>@T["LetterPad_Footer"]</span>
+                    <MudSpacer />
+                    <MudSwitch T="bool" Value="_pad.ShowFooter" ValueChanged="v => { _pad.ShowFooter = v; _dirty = true; }"
+                               Color="Color.Success" Label="@T["LetterPad_Print"]" />
+                </div>
+                <MudText Typo="Typo.caption" Class="muted d-block mb-2">@T["LetterPad_FooterHint"]</MudText>
+                <MudStack Row="true" Spacing="2" Class="mb-3">
+                    <MudFileUpload T="IBrowserFile" Accept="image/png,image/jpeg,image/webp,image/gif" FilesChanged="f => UploadAsync(f, header: false)">
+                        <CustomContent>
+                            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Upload"
+                                       OnClick="@context.OpenFilePickerAsync">@T["LetterPad_UploadFooter"]</MudButton>
+                        </CustomContent>
+                        <SelectedTemplate />
+                    </MudFileUpload>
+                    @if (_pad.Footer is not null)
+                    {
+                        <MudButton Variant="Variant.Text" Color="Color.Error" StartIcon="@Icons.Material.Filled.Delete"
+                                   OnClick="() => { _pad.Footer = null; _dirty = true; }">@T["LetterPad_RemoveImage"]</MudButton>
+                    }
+                </MudStack>
+                <MudTextField T="string" Value="_pad.FooterText" ValueChanged="v => { _pad.FooterText = v; _dirty = true; }" Immediate="true"
+                              Label="@T["LetterPad_FooterText"]" Variant="Variant.Outlined" Lines="3" MaxLength="500"
+                              Placeholder="टेकु, काठमाडौं · फोन: ०१-४२५xxxx · इमेल: info@vftc.gov.np" />
+            </MudPaper>
+        </MudItem>
+
+        @* ── Preview ── *@
+        <MudItem xs="12" lg="7">
+            <MudPaper Class="pa-4 panel report-preview" Elevation="0">
+                <div class="panel-title">
+                    <MudIcon Icon="@Icons.Material.Filled.Preview" Color="Color.Primary" />
+                    <span>@T["Report_Preview"]</span>
+                </div>
+                <div class="letter-stage letterpad-preview">
+                    <div class="letter-page">
+                        <LetterPadHeader Pad="_pad" Show="_pad.ShowHeader" />
+                        <div class="letterpad-body-placeholder">@T["LetterPad_BodyPlaceholder"]</div>
+                        <LetterPadFooter Pad="_pad" Show="_pad.ShowFooter" />
+                    </div>
+                </div>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}
+
+@code {
+    private LetterPadModel _pad = new();
+    private bool _busy, _dirty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!IsAdmin) return;
+        await RunAsync(async () => _pad = await CatalogService.GetLetterPadAsync());
+    }
+
+    private async Task UploadAsync(IBrowserFile? file, bool header)
+    {
+        if (file is null) return;
+        if (!LetterImage.Allowed.Contains(file.ContentType))
+        {
+            Error(T["LetterPad_NotImage"]);
+            return;
+        }
+        if (file.Size > LetterImage.MaxBytes)
+        {
+            Error(T["LetterPad_TooBig"]);
+            return;
+        }
+        await RunAsync(async () =>
+        {
+            using var ms = new MemoryStream();
+            await using (var stream = file.OpenReadStream(LetterImage.MaxBytes)) await stream.CopyToAsync(ms);
+            var image = new LetterImage(file.ContentType, ms.ToArray());
+            if (header) _pad.Header = image; else _pad.Footer = image;
+            _dirty = true;
+        });
+    }
+
+    private async Task SaveAsync()
+    {
+        _busy = true;
+        if (await RunAsync(() => CatalogService.SaveLetterPadAsync(_pad), T["LetterPad_Saved"])) _dirty = false;
+        _busy = false;
+    }
+}

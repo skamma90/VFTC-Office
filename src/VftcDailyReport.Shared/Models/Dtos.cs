@@ -102,7 +102,36 @@ public sealed record OfficeDateInfo(string Miti, string? NepalSambat, string? Me
 public sealed record RecordChange(string Module, DateOnly EntryDate, string Action, string ByName);
 
 /// <summary>What the admin changed in the setup (items or report lines) — open screens reload it.</summary>
-public enum SetupChange { Items, Report }
+public enum SetupChange { Items, Report, LetterPad }
+
+/// <summary>An uploaded picture (letter-pad header or footer).</summary>
+public sealed record LetterImage(string ContentType, byte[] Content)
+{
+    public const long MaxBytes = 2 * 1024 * 1024;
+    public static readonly IReadOnlyList<string> Allowed = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+
+    public string DataUrl => $"data:{ContentType};base64,{Convert.ToBase64String(Content)}";
+}
+
+/// <summary>
+/// The letter pad set by the admin: the header and footer printed on the letter. No header image = the built-in
+/// office letterhead. <see cref="ShowHeader"/> / <see cref="ShowFooter"/> are the defaults; whoever prints can still
+/// leave them out (e.g. on pre-printed letterhead paper).
+/// </summary>
+public sealed class LetterPadModel
+{
+    public LetterImage? Header { get; set; }
+    public LetterImage? Footer { get; set; }
+    /// <summary>Text under the footer image (address, phone, e-mail …); new lines are kept.</summary>
+    public string? FooterText { get; set; }
+    public bool ShowHeader { get; set; } = true;
+    public bool ShowFooter { get; set; } = true;
+
+    public const string DefaultHeaderUrl = "_content/VftcDailyReport.Shared/img/letterhead.png";
+
+    public string HeaderUrl => Header?.DataUrl ?? DefaultHeaderUrl;
+    public bool HasFooter => Footer is not null || !string.IsNullOrWhiteSpace(FooterText);
+}
 
 /// <summary>An API error: the resource key and its arguments (so the app can show it in its own language).</summary>
 public sealed record ErrorResponse(string Key, string[] Args, string Message);

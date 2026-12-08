@@ -73,6 +73,11 @@ public interface ICatalogService
 
     /// <summary>Replaces the तपसिल setup with these lines, in this order.</summary>
     Task SaveTapasilLinesAsync(IReadOnlyList<TapasilLine> lines);
+
+    /// <summary>The letter pad (header / footer of the printed letter).</summary>
+    Task<LetterPadModel> GetLetterPadAsync();
+
+    Task SaveLetterPadAsync(LetterPadModel model);
 }
 
 public interface IOfficeDateService

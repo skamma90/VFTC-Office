@@ -40,7 +40,8 @@ public sealed class CatalogState : IDisposable
         try
         {
             if (change == SetupChange.Items) Current = await _service.GetCatalogAsync();
-            else TapasilLines = await _service.GetTapasilLinesAsync();
+            else if (change == SetupChange.Report) TapasilLines = await _service.GetTapasilLinesAsync();
+            // LetterPad: nothing kept here; the letter page reads it again.
             Changed?.Invoke();
         }
         catch

@@ -1,0 +1,15 @@
+@* The letter-pad header of the printed letter (the admin's picture, or the built-in letterhead). *@
+@if (Show)
+{
+    <img class="letterhead" src="@Pad.HeaderUrl" alt="सवारी परीक्षण कार्यालय — पत्र शीर्ष" />
+}
+else
+{
+    @* Left blank for pre-printed letterhead paper: keep the same space so the text lands below it. *@
+    <div class="letterhead-space"></div>
+}
+
+@code {
+    [Parameter, EditorRequired] public LetterPadModel Pad { get; set; } = default!;
+    [Parameter] public bool Show { get; set; } = true;
+}

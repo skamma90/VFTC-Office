@@ -93,6 +93,20 @@ public sealed class DailyEntryValue
     public decimal Value { get; set; }
 }
 
+/// <summary>The letter pad (one row): header / footer pictures and text for the printed letter.</summary>
+public sealed class LetterPadSettings
+{
+    public int Id { get; set; }
+    public byte[]? HeaderImage { get; set; }
+    public string? HeaderContentType { get; set; }
+    public byte[]? FooterImage { get; set; }
+    public string? FooterContentType { get; set; }
+    public string? FooterText { get; set; }
+    public bool ShowHeader { get; set; } = true;
+    public bool ShowFooter { get; set; } = true;
+    public DateTime? UpdatedAtUtc { get; set; }
+}
+
 /// <summary>One line of the तपसिल report setup.</summary>
 public sealed class ReportLine
 {

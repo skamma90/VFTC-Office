@@ -196,18 +196,72 @@ public sealed class CatalogStore(IDbContextFactory<AppDbContext> dbFactory)
         if (lines.Any(l => string.IsNullOrWhiteSpace(l.Name))) throw new AppException("Report_NameRequired");
 
         await using var db = await dbFactory.CreateDbContextAsync();
-        await using var tx = await db.Database.BeginTransactionAsync();
-        await db.ReportLines.ExecuteDeleteAsync();
-        db.ReportLines.AddRange(lines.Select((l, i) => new ReportLine
+        // Replace all lines in one transaction. With retry-on-failure the transaction must run inside the execution
+        // strategy, so a retry repeats the whole replace.
+        await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
-            SortOrder = i + 1,
-            Name = l.Name.Trim(),
-            IsVisible = l.IsVisible,
-            NayaSources = l.NayaSources.Distinct().ToList(),
-            NabikaranSources = l.NabikaranSources.Distinct().ToList(),
-        }));
+            db.ChangeTracker.Clear();
+            await using var tx = await db.Database.BeginTransactionAsync();
+            await db.ReportLines.ExecuteDeleteAsync();
+            db.ReportLines.AddRange(lines.Select((l, i) => new ReportLine
+            {
+                SortOrder = i + 1,
+                Name = l.Name.Trim(),
+                IsVisible = l.IsVisible,
+                NayaSources = l.NayaSources.Distinct().ToList(),
+                NabikaranSources = l.NabikaranSources.Distinct().ToList(),
+            }));
+            await db.SaveChangesAsync();
+            await tx.CommitAsync();
+        });
+    }
+
+    #endregion
+
+    #region Letter pad
+
+    public async Task<LetterPadModel> GetLetterPadAsync()
+    {
+        await using var db = await dbFactory.CreateDbContextAsync();
+        var row = await db.LetterPad.AsNoTracking().OrderBy(l => l.Id).FirstOrDefaultAsync();
+        if (row is null) return new LetterPadModel();
+        return new LetterPadModel
+        {
+            Header = row.HeaderImage is { Length: > 0 } h ? new LetterImage(row.HeaderContentType ?? "image/png", h) : null,
+            Footer = row.FooterImage is { Length: > 0 } f ? new LetterImage(row.FooterContentType ?? "image/png", f) : null,
+            FooterText = row.FooterText,
+            ShowHeader = row.ShowHeader,
+            ShowFooter = row.ShowFooter,
+        };
+    }
+
+    public async Task SaveLetterPadAsync(UserInfo actor, LetterPadModel model)
+    {
+        RequireAdmin(actor);
+        CheckImage(model.Header);
+        CheckImage(model.Footer);
+        var text = string.IsNullOrWhiteSpace(model.FooterText) ? null : model.FooterText.Trim();
+        if (text is { Length: > 500 }) throw new AppException("LetterPad_TextTooLong");
+
+        await using var db = await dbFactory.CreateDbContextAsync();
+        var row = await db.LetterPad.OrderBy(l => l.Id).FirstOrDefaultAsync();
+        if (row is null) db.LetterPad.Add(row = new LetterPadSettings());
+        row.HeaderImage = model.Header?.Content;
+        row.HeaderContentType = model.Header?.ContentType;
+        row.FooterImage = model.Footer?.Content;
+        row.FooterContentType = model.Footer?.ContentType;
+        row.FooterText = text;
+        row.ShowHeader = model.ShowHeader;
+        row.ShowFooter = model.ShowFooter;
+        row.UpdatedAtUtc = DateTime.UtcNow;
         await db.SaveChangesAsync();
-        await tx.CommitAsync();
+    }
+
+    private static void CheckImage(LetterImage? image)
+    {
+        if (image is null) return;
+        if (!LetterImage.Allowed.Contains(image.ContentType)) throw new AppException("LetterPad_NotImage");
+        if (image.Content.Length > LetterImage.MaxBytes) throw new AppException("LetterPad_TooBig");
     }
 
     #endregion

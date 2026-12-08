@@ -104,12 +104,33 @@
   <data name="Kpi_Entries" xml:space="preserve"><value>{0} प्रविष्टि</value></data>
   <data name="Kpi_OpenRecords" xml:space="preserve"><value>अभिलेख हेर्नुहोस्</value></data>
   <data name="Last7Days" xml:space="preserve"><value>पछिल्लो ७ दिन</value></data>
+  <data name="LetterPad_BodyPlaceholder" xml:space="preserve"><value>पत्रको व्यहोरा र तपसिल</value></data>
+  <data name="LetterPad_Footer" xml:space="preserve"><value>फुटर</value></data>
+  <data name="LetterPad_FooterHint" xml:space="preserve"><value>पानाको तल रहने तस्बिर, अक्षर वा दुवै।</value></data>
+  <data name="LetterPad_FooterText" xml:space="preserve"><value>फुटरको अक्षर (ठेगाना, फोन, इमेल)</value></data>
+  <data name="LetterPad_Header" xml:space="preserve"><value>शीर्ष (हेडर)</value></data>
+  <data name="LetterPad_HeaderCustom" xml:space="preserve"><value>तपाईंले अपलोड गरेको शीर्ष प्रयोग भइरहेको छ।</value></data>
+  <data name="LetterPad_HeaderDefault" xml:space="preserve"><value>कार्यालयको पूर्वनिर्धारित पत्र शीर्ष प्रयोग भइरहेको छ। बदल्न तस्बिर अपलोड गर्नुहोस् (पूरा पाना चौडाइ; PNG वा JPG, २ MB सम्म)।</value></data>
+  <data name="LetterPad_NotImage" xml:space="preserve"><value>PNG, JPG, WebP वा GIF तस्बिर छान्नुहोस्।</value></data>
+  <data name="LetterPad_Print" xml:space="preserve"><value>छाप्ने</value></data>
+  <data name="LetterPad_RemoveImage" xml:space="preserve"><value>तस्बिर हटाउनुहोस्</value></data>
+  <data name="LetterPad_Save" xml:space="preserve"><value>पत्र प्याड सुरक्षित गर्नुहोस्</value></data>
+  <data name="LetterPad_Saved" xml:space="preserve"><value>पत्र प्याड सुरक्षित भयो।</value></data>
+  <data name="LetterPad_Subtitle" xml:space="preserve"><value>पत्रमा छापिने शीर्ष (हेडर) र फुटर।</value></data>
+  <data name="LetterPad_TextTooLong" xml:space="preserve"><value>फुटरको अक्षर धेरै लामो भयो (बढीमा ५०० अक्षर)।</value></data>
+  <data name="LetterPad_Title" xml:space="preserve"><value>पत्र प्याड</value></data>
+  <data name="LetterPad_TooBig" xml:space="preserve"><value>तस्बिर २ MB भन्दा ठूलो छ।</value></data>
+  <data name="LetterPad_Upload" xml:space="preserve"><value>शीर्ष अपलोड</value></data>
+  <data name="LetterPad_UploadFooter" xml:space="preserve"><value>फुटर तस्बिर अपलोड</value></data>
+  <data name="LetterPad_UseDefault" xml:space="preserve"><value>पूर्वनिर्धारित प्रयोग</value></data>
   <data name="Letter_DataDay" xml:space="preserve"><value>डाटाको मिति</value></data>
   <data name="Letter_EditHint" xml:space="preserve"><value>रेखाङ्कित अक्षरहरू प्रिन्ट गर्नुअघि सिधै सच्याउन सकिन्छ।</value></data>
   <data name="Letter_Reload" xml:space="preserve"><value>पुन: ल्याउनुहोस्</value></data>
   <data name="Letter_SambatUnavailable" xml:space="preserve"><value>नेपाल संवत मिति ल्याउन सकिएन। हातैले लेख्नुहोस्।</value></data>
   <data name="Letter_Subtitle" xml:space="preserve"><value>प्रिन्ट गर्न तयार दैनिक प्रगति पत्र।</value></data>
   <data name="Letter_Title" xml:space="preserve"><value>पत्र (तपसिल)</value></data>
+  <data name="Letter_WithFooter" xml:space="preserve"><value>फुटर सहित</value></data>
+  <data name="Letter_WithHeader" xml:space="preserve"><value>शीर्ष (हेडर) सहित</value></data>
   <data name="LightMode" xml:space="preserve"><value>उज्यालो मोड</value></data>
   <data name="Loading" xml:space="preserve"><value>लोड हुँदैछ…</value></data>
   <data name="Login_Checking" xml:space="preserve"><value>जाँच हुँदैछ…</value></data>
@@ -133,6 +154,7 @@
   <data name="Nav_DataEntry" xml:space="preserve"><value>दैनिक प्रविष्टि</value></data>
   <data name="Nav_Items" xml:space="preserve"><value>शीर्षकहरू</value></data>
   <data name="Nav_Letter" xml:space="preserve"><value>पत्र (तपसिल)</value></data>
+  <data name="Nav_LetterPad" xml:space="preserve"><value>पत्र प्याड</value></data>
   <data name="Nav_Logout" xml:space="preserve"><value>लगआउट</value></data>
   <data name="Nav_ProgressExcel" xml:space="preserve"><value>प्रगति एक्सेल</value></data>
   <data name="Nav_Records" xml:space="preserve"><value>अभिलेखहरू</value></data>

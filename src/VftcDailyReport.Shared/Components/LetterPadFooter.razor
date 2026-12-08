@@ -1,0 +1,19 @@
+@* The letter-pad footer, kept at the bottom of the A4 page. *@
+@if (Show && Pad.HasFooter)
+{
+    <div class="letter-footer">
+        @if (Pad.Footer is not null)
+        {
+            <img src="@Pad.Footer.DataUrl" alt="" />
+        }
+        @if (!string.IsNullOrWhiteSpace(Pad.FooterText))
+        {
+            <div class="letter-footer-text">@Pad.FooterText</div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public LetterPadModel Pad { get; set; } = default!;
+    [Parameter] public bool Show { get; set; } = true;
+}

@@ -138,12 +138,24 @@ html, body {
 .letter-stage { background: #e2e8f0; border-radius: 12px; padding: 24px; display: flex; justify-content: center; overflow-x: auto; }
 .mud-theme-dark .letter-stage { background: #1e293b; }
 .letter-page {
+    display: flex; flex-direction: column;
     background: #fff; color: #0f172a; width: 21cm; min-height: 29.7cm; flex: none;
     box-shadow: 0 6px 24px rgba(15, 23, 42, .18); font-family: "Mangal", "Noto Serif Devanagari", serif; font-size: 13px;
 }
 .letter-page .tapasil th, .letter-page .tapasil td { border-color: #1e293b; }
 .letter-page .tapasil th, .letter-page .tapasil .total td { background: #f1f5f9; }
-.letterhead { width: 100%; display: block; }
+/* An uploaded picture of any shape stays within bounds, so the letter still fits on one A4 page. */
+.letterhead { width: 100%; max-height: 6cm; object-fit: contain; display: block; }
+/* Same height as the built-in letterhead, so text lands below a pre-printed one. */
+.letterhead-space { height: 5.2cm; }
+/* The footer sits at the bottom of the page. */
+.letter-footer { margin-top: auto; padding: 8px 40px 16px; text-align: center; font-size: 11px; color: #334155; }
+.letter-footer img { display: block; max-width: 100%; max-height: 3cm; margin: 0 auto 4px; object-fit: contain; }
+.letter-footer-text { white-space: pre-line; border-top: 1px solid #94a3b8; padding-top: 6px; }
+.letterpad-preview { padding: 12px; }
+.letterpad-preview .letter-page { transform: scale(.62); transform-origin: top left; margin-bottom: -11.3cm; margin-right: -8cm; }
+.letterpad-body-placeholder { flex: 1; margin: 24px 40px; border: 2px dashed #cbd5e1; border-radius: 8px; color: #94a3b8;
+    display: flex; align-items: center; justify-content: center; font-size: 14px; min-height: 12cm; }
 .letter-dates { margin: 6px 40px 4px auto; width: 17rem; font-size: 12px; font-weight: 600; }
 .letter-dates > div { display: flex; align-items: center; gap: 4px; }
 .letter-dates .inline-edit { border-bottom: 1px dashed #94a3b8; font-weight: 600; }
@@ -192,7 +204,7 @@ html, body {
     .mud-container { padding: 0 !important; max-width: none !important; }
     body, .mud-layout { background: #fff !important; }
     .letter-stage { background: none !important; padding: 0 !important; display: block !important; }
-    .letter-page { width: 100% !important; min-height: 0 !important; box-shadow: none !important; }
+    .letter-page { width: 100% !important; min-height: 29.6cm !important; box-shadow: none !important; }
     .letter-page * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     .inline-edit { border: 0 !important; }
     .letter-to { line-height: 1.4; padding-bottom: 8px; }

@@ -3,6 +3,7 @@
 @inject IEntryService Entries
 @inject IOfficeDateService OfficeDate
 @inject IFileHost Files
+@inject ICatalogService CatalogService
 
 <PageTitle>@T["Nav_Letter"] · @T["OfficeName"]</PageTitle>
 
@@ -25,12 +26,19 @@ else
     {
         <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="mb-2 no-print" />
     }
-    <MudAlert Severity="Severity.Info" Dense="true" Class="mb-3 no-print">@T["Letter_EditHint"]</MudAlert>
+    <div class="d-flex align-center flex-wrap gap-4 mb-3 no-print">
+        <MudAlert Severity="Severity.Info" Dense="true" Class="flex-grow-1">@T["Letter_EditHint"]</MudAlert>
+        <MudSwitch T="bool" @bind-Value="_showHeader" Color="Color.Primary" Label="@T["Letter_WithHeader"]" />
+        @if (_pad.HasFooter)
+        {
+            <MudSwitch T="bool" @bind-Value="_showFooter" Color="Color.Primary" Label="@T["Letter_WithFooter"]" />
+        }
+    </div>
 
     @* The letter is the official format, so it is always in Nepali. *@
     <div class="letter-stage">
         <div id="printable-letter" class="letter-page">
-            <img class="letterhead" src="_content/VftcDailyReport.Shared/img/letterhead.png" alt="सवारी परीक्षण कार्यालय — पत्र शीर्ष" />
+            <LetterPadHeader Pad="_pad" Show="_showHeader" />
 
             <div class="letter-dates">
                 <div>
@@ -76,6 +84,8 @@ else
                 <input class="inline-edit sign-name" @bind="_signerName" />
                 <input class="inline-edit sign-title" @bind="_signerDesignation" />
             </div>
+
+            <LetterPadFooter Pad="_pad" Show="_showFooter" />
         </div>
     </div>
 }
@@ -91,19 +101,32 @@ else
     private string _signerName = "निर्मला खनाल दाहाल";
     private string _signerDesignation = "शाखा अधिकृत";
     private bool _loading, _sambatLoading;
+    private LetterPadModel _pad = new();
+    private bool _showHeader = true, _showFooter = true;
 
-    /// <summary>The admin changed the report lines: redraw with the new setup (names typed here start over).</summary>
-    protected override Task OnSetupChangedAsync()
+    /// <summary>The admin changed the setup: redraw with the new lines (names typed here start over) and letter pad.</summary>
+    protected override async Task OnSetupChangedAsync()
     {
         _rows = Tapasil.Build(_totals, Catalog.TapasilLines);
+        await LoadPadAsync();
         StateHasChanged();
-        return Task.CompletedTask;
+    }
+
+    /// <summary>The admin's letter pad; whether to print its header / footer starts from the admin's choice.</summary>
+    private async Task LoadPadAsync()
+    {
+        await RunAsync(async () =>
+        {
+            _pad = await CatalogService.GetLetterPadAsync();
+            _showHeader = _pad.ShowHeader;
+            _showFooter = _pad.ShowFooter;
+        });
     }
 
     protected override async Task OnInitializedAsync()
     {
         if (CurrentUser?.MayPrintLetter != true) return;
-        await Task.WhenAll(LoadAsync(), LoadSambatAsync(false));
+        await Task.WhenAll(LoadAsync(), LoadSambatAsync(false), LoadPadAsync());
     }
 
     private async Task SetDayAsync(DateOnly? day)
