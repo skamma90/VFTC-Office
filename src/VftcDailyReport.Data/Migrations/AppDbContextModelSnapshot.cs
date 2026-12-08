@@ -34,9 +34,6 @@ namespace VftcDailyReport.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<bool>("CanPrintLetter")
-                        .HasColumnType("bit");
-
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("datetime2");
 
@@ -65,6 +62,11 @@ namespace VftcDailyReport.Data.Migrations
                         .HasMaxLength(24)
                         .HasColumnType("nvarchar(24)");
 
+                    b.Property<string>("Mobile")
+                        .HasMaxLength(15)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(15)");
+
                     b.Property<string>("NormalizedEmail")
                         .IsRequired()
                         .HasMaxLength(256)
@@ -74,6 +76,10 @@ namespace VftcDailyReport.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.PrimitiveCollection<string>("Permissions")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Role")
                         .IsRequired()
@@ -90,6 +96,10 @@ namespace VftcDailyReport.Data.Migrations
                     b.HasIndex("LegacyId")
                         .IsUnique()
                         .HasFilter("[LegacyId] IS NOT NULL");
+
+                    b.HasIndex("Mobile")
+                        .IsUnique()
+                        .HasFilter("[Mobile] IS NOT NULL");
 
                     b.HasIndex("NormalizedEmail")
                         .IsUnique();

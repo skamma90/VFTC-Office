@@ -5,7 +5,7 @@
 
 <PageTitle>@T["Nav_LetterPad"] · @T["OfficeName"]</PageTitle>
 
-@if (!IsAdmin)
+@if (!Can(Perm.ReportSettings))
 {
     <NotAllowed />
 }
@@ -108,7 +108,7 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        if (!IsAdmin) return;
+        if (!Can(Perm.ReportSettings)) return;
         await RunAsync(async () => _pad = await CatalogService.GetLetterPadAsync());
     }
 

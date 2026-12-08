@@ -7,13 +7,23 @@
 <PageTitle>@T["Nav_Records"] · @T["OfficeName"]</PageTitle>
 
 <PageHeader Title="@T["Records_Title"]" Subtitle="@T["Records_Subtitle"]" Icon="@Icons.Material.Filled.ManageSearch"
-            Color="@_module.Color" />
+            Color="@(_allMode ? null : _module.Color)" />
+
+@if (Visible.Count == 0)
+{
+    <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined">@T["NotAllowed"]</MudAlert>
+    return;
+}
 
 <MudPaper Class="pa-4 panel mb-3" Elevation="0">
     <div class="filter-bar">
-        <MudSelect T="string" Value="_module.Key" ValueChanged="SelectModuleAsync" Label="@T["Records_Module"]"
+        <MudSelect T="string" Value="@(_allMode ? AllKey : _module.Key)" ValueChanged="SelectModuleAsync" Label="@T["Records_Module"]"
                    Variant="Variant.Outlined" Dense="true" Class="filter-module">
-            @foreach (var m in Items.Everything)
+            @if (Visible.Count > 1)
+            {
+                <MudSelectItem T="string" Value="@AllKey"><b>@T["Records_AllItems"]</b></MudSelectItem>
+            }
+            @foreach (var m in Visible)
             {
                 <MudSelectItem T="string" Value="@m.Key">@T.ModuleTitle(m)</MudSelectItem>
             }
@@ -27,14 +37,71 @@
         </MudButtonGroup>
         <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="LoadAsync" Disabled="_loading || _from is null || _to is null"
                    StartIcon="@Icons.Material.Filled.Search">@T["View"]</MudButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Success" OnClick="ExportAsync" Disabled="_rows.Count == 0"
-                   StartIcon="@Icons.Material.Filled.FileDownload">@T["DownloadExcel"]</MudButton>
+        @if (Can(Perm.RecordsExport))
+        {
+            <MudButton Variant="Variant.Outlined" Color="Color.Success" OnClick="ExportAsync"
+                       Disabled="@(_allMode ? _totals?.HasAnyRecord != true : _rows.Count == 0)"
+                       StartIcon="@Icons.Material.Filled.FileDownload">@T["DownloadExcel"]</MudButton>
+        }
     </div>
 </MudPaper>
 
 @if (_loading)
 {
     <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="mb-2" />
+}
+
+@if (_allMode)
+{
+    <MudPaper Class="panel" Elevation="0">
+        <div class="table-scroll">
+            <table class="data-table totals-table">
+                <thead>
+                    <tr>
+                        <th class="num">@T["Col_SN"]</th>
+                        <th>@T["Records_Module"]</th>
+                        <th class="num">@T["Records_RecordsCol"]</th>
+                        <th>@T["Records_FieldTotals"]</th>
+                        <th class="num">@T["Col_Total"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{ var sn = 0; }
+                    @foreach (var m in Visible)
+                    {
+                        var t = _totals?[m.Key] ?? new ModuleTotal();
+                        sn++;
+                        <tr class="clickable @(t.Records == 0 ? "muted" : "")" @onclick="() => SelectModuleAsync(m.Key)" title="@T["Records_OpenItem"]">
+                            <td class="num">@T.Num(sn)</td>
+                            <td>
+                                <span class="item-dot" style="background:@m.Color"></span>
+                                <b>@T.ModuleTitle(m)</b>
+                            </td>
+                            <td class="num">@T.Num(t.Records)</td>
+                            <td>
+                                <div class="field-sums">
+                                    @foreach (var f in m.Fields)
+                                    {
+                                        <span class="field-sum">@T.ColumnLabel(m, f): <b>@T.Num(t.Get(f.Key))</b></span>
+                                    }
+                                </div>
+                            </td>
+                            <td class="num strong">@(m.IsCurrency ? T["Currency"] + " " : "")@T.Num(t.Total)</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td></td>
+                        <td><b>@T["Col_Total"]</b></td>
+                        <td class="num strong">@T.Num(Visible.Sum(m => _totals?[m.Key].Records ?? 0))</td>
+                        <td colspan="2"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </MudPaper>
+    return;
 }
 
 <div class="summary-chips">
@@ -96,16 +163,30 @@
 @code {
     [Parameter] public string? ModuleKey { get; set; }
 
+    /// <summary>The dropdown choice that shows every item's totals side by side.</summary>
+    private const string AllKey = "all-items";
+
     private ModuleDefinition _module = new() { Key = "" };
+    private bool _allMode;
+    private TotalsSummary? _totals;
     private DateOnly? _from = OfficeDates.Today, _to = OfficeDates.Today;
     private IReadOnlyList<EntryDto> _rows = [];
     private bool _loading;
 
     protected override async Task OnParametersSetAsync()
     {
-        var wanted = Items.Find(ModuleKey) ?? Items.For(CurrentUser).FirstOrDefault() ?? Items.All.FirstOrDefault();
+        if (string.Equals(ModuleKey, AllKey, StringComparison.OrdinalIgnoreCase) && Visible.Count > 1)
+        {
+            if (_allMode && _totals is not null) return;
+            _allMode = true;
+            await LoadAsync();
+            return;
+        }
+        var wanted = (ModuleKey is null ? null : Visible.FirstOrDefault(m => string.Equals(m.Key, ModuleKey, StringComparison.OrdinalIgnoreCase)))
+                     ?? Items.For(CurrentUser).FirstOrDefault() ?? Visible.FirstOrDefault();
         if (wanted is null) return;
-        if (wanted == _module && _rows.Count > 0) return;
+        if (!_allMode && wanted == _module && _rows.Count > 0) return;
+        _allMode = false;
         _module = wanted;
         await LoadAsync();
     }
@@ -137,13 +218,28 @@
         if (_from is not { } from || _to is not { } to) return;
         if (from > to) (_from, _to) = (to, from);
         _loading = true;
-        await RunAsync(async () => _rows = (await Entries.GetAsync(_module.Key, _from!.Value, _to!.Value))
-            .OrderByDescending(r => r.EntryDate).ThenByDescending(r => r.CreatedAtUtc).ToList());
+        if (_allMode)
+            await RunAsync(async () => _totals = await Entries.GetTotalsAsync(_from!.Value, _to!.Value));
+        else
+            await RunAsync(async () => _rows = (await Entries.GetAsync(_module.Key, _from!.Value, _to!.Value))
+                .OrderByDescending(r => r.EntryDate).ThenByDescending(r => r.CreatedAtUtc).ToList());
         _loading = false;
     }
 
+    /// <summary>Items this user may look at: all of them with the records permission, else their own.</summary>
+    private IReadOnlyList<ModuleDefinition> Visible =>
+        Can(Perm.RecordsView) ? Items.Everything : Items.Everything.Where(m => CurrentUser?.HasModule(m.Key) == true).ToList();
+
     private Task ExportAsync() => RunAsync(async () =>
     {
+        if (_allMode)
+        {
+            if (_totals is null) return;
+            var book = TapasilExcel.TotalsList(Visible, _totals, m => T.ModuleTitle(m), (m, f) => T.ColumnLabel(m, f));
+            await Files.SaveAsync(TapasilExcel.SafeFileName($"all-items-{OfficeDates.Bs(_from!.Value)}-{OfficeDates.Bs(_to!.Value)}.xlsx"),
+                book, ContentTypes.Xlsx);
+            return;
+        }
         var bytes = TapasilExcel.RecordsList(_module, _rows, f => T.ColumnLabel(_module, f));
         var name = TapasilExcel.SafeFileName($"{_module.Key}-{OfficeDates.Bs(_from!.Value)}-{OfficeDates.Bs(_to!.Value)}.xlsx");
         await Files.SaveAsync(name, bytes, ContentTypes.Xlsx);

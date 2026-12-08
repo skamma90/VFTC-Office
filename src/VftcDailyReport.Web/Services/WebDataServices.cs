@@ -9,8 +9,8 @@ public sealed class WebEntryService(EntryStore store, WebSessionService session,
 {
     public async Task<IReadOnlyList<EntryDto>> GetAsync(string module, DateOnly from, DateOnly to)
     {
-        await session.GetActorAsync();
-        return await store.GetAsync(module, from, to);
+        var actor = await session.GetActorAsync();
+        return await store.GetAsync(actor, module, from, to);
     }
 
     public async Task<EntryDto> CreateAsync(EntryInput input)

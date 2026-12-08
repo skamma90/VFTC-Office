@@ -107,6 +107,47 @@ public static class TapasilExcel
         return stream.ToArray();
     }
 
+    /// <summary>Every item's sums over a range: one row per field, and each item's total in bold.</summary>
+    public static byte[] TotalsList(IReadOnlyList<ModuleDefinition> items, TotalsSummary totals,
+        Func<ModuleDefinition, string> itemTitle, Func<ModuleDefinition, ModuleField, string> fieldLabel)
+    {
+        using var book = new XLWorkbook();
+        var sheet = book.AddWorksheet("जम्मा");
+        sheet.Cell(1, 1).Value = $"मिति {OfficeDates.Bs(totals.From)} देखि {OfficeDates.Bs(totals.To)} सम्म";
+        sheet.Row(1).Style.Font.Bold = true;
+        string[] headers = ["क्र.सं.", "विवरण", "रेकर्ड", "शीर्षक", "जम्मा"];
+        for (var c = 0; c < headers.Length; c++) sheet.Cell(2, c + 1).Value = headers[c];
+        sheet.Row(2).Style.Font.Bold = true;
+
+        var r = 3;
+        var sn = 0;
+        foreach (var m in items)
+        {
+            var t = totals[m.Key];
+            sheet.Cell(r, 1).Value = ++sn;
+            sheet.Cell(r, 2).Value = itemTitle(m);
+            sheet.Cell(r, 3).Value = t.Records;
+            foreach (var f in m.Fields)
+            {
+                sheet.Cell(r, 4).Value = fieldLabel(m, f);
+                sheet.Cell(r, 5).Value = t.Get(f.Key);
+                r++;
+            }
+            if (m.Fields.Count != 1)
+            {
+                sheet.Cell(r, 4).Value = "जम्मा";
+                sheet.Cell(r, 5).Value = t.Total;
+                sheet.Range(r, 4, r, 5).Style.Font.Bold = true;
+                r++;
+            }
+        }
+        sheet.Columns().AdjustToContents();
+
+        using var stream = new MemoryStream();
+        book.SaveAs(stream);
+        return stream.ToArray();
+    }
+
     public static string SafeFileName(string name) =>
         string.Concat(name.Select(ch => Path.GetInvalidFileNameChars().Contains(ch) || ch == '/' ? '-' : ch));
 }

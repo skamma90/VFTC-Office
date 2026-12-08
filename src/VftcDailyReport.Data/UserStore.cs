@@ -14,21 +14,33 @@ public sealed class UserStore(IDbContextFactory<AppDbContext> dbFactory)
 
     public static UserInfo ToInfo(AppUser u) => new(u.Id, u.FullName, u.Email, u.Designation, u.Role,
         u.Role == UserRole.Admin ? [] : u.AllowedModules.ToList(),
-        u.Role == UserRole.Admin || u.CanPrintLetter);
+        u.Role == UserRole.Admin ? [] : u.Permissions.Where(Perm.IsKnown).ToList());
 
     public static UserDto ToDto(AppUser u) => new()
     {
-        Id = u.Id, FullName = u.FullName, Email = u.Email, Designation = u.Designation, Role = u.Role,
-        AllowedModules = [.. u.AllowedModules], CanPrintLetter = u.CanPrintLetter, IsActive = u.IsActive,
+        Id = u.Id, FullName = u.FullName, Email = u.Email, Mobile = u.Mobile, Designation = u.Designation, Role = u.Role,
+        AllowedModules = [.. u.AllowedModules], Permissions = [.. u.Permissions.Where(Perm.IsKnown)], IsActive = u.IsActive,
         CreatedAt = u.CreatedAtUtc,
     };
 
-    /// <summary>The user if the e-mail and password match an active account; otherwise the reason (a resource key).</summary>
-    public async Task<(UserInfo? User, string? ErrorKey)> AuthenticateAsync(string email, string password)
+    /// <summary>
+    /// The user if the login (e-mail or mobile number) and password match an active account; otherwise the reason
+    /// (a resource key).
+    /// </summary>
+    public async Task<(UserInfo? User, string? ErrorKey)> AuthenticateAsync(string login, string password)
     {
         await using var db = await dbFactory.CreateDbContextAsync();
-        var normalized = AppUser.Normalize(email);
-        var user = await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.NormalizedEmail == normalized);
+        AppUser? user;
+        if (MobileNumber.LooksLikeMobile(login))
+        {
+            var mobile = MobileNumber.Normalize(login);
+            user = mobile is null ? null : await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Mobile == mobile);
+        }
+        else
+        {
+            var normalized = AppUser.Normalize(login ?? "");
+            user = await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.NormalizedEmail == normalized);
+        }
         var ok = BCrypt.Net.BCrypt.Verify(password ?? "", user?.PasswordHash ?? DummyHash);
         if (user is null || !ok) return (null, "Login_Failed");
         if (!user.IsActive) return (null, "Login_Inactive");
@@ -58,7 +70,7 @@ public sealed class UserStore(IDbContextFactory<AppDbContext> dbFactory)
 
     public async Task<IReadOnlyList<UserDto>> ListAsync(UserInfo actor)
     {
-        RequireAdmin(actor);
+        RequireManager(actor);
         await using var db = await dbFactory.CreateDbContextAsync();
         var users = await db.Users.AsNoTracking().OrderByDescending(u => u.IsActive).ThenBy(u => u.FullName).ToListAsync();
         return users.Select(ToDto).ToList();
@@ -66,11 +78,14 @@ public sealed class UserStore(IDbContextFactory<AppDbContext> dbFactory)
 
     public async Task<UserDto> CreateAsync(UserInfo actor, UserEditModel model)
     {
-        RequireAdmin(actor);
+        RequireManager(actor);
         Validate(model, requirePassword: true);
+        CheckGrants(actor, model, previous: null);
         await using var db = await dbFactory.CreateDbContextAsync();
         var normalized = AppUser.Normalize(model.Email);
         if (await db.Users.AnyAsync(u => u.NormalizedEmail == normalized)) throw new AppException("Error_EmailTaken");
+        var mobile = MobileNumber.Normalize(model.Mobile);
+        if (mobile is not null && await db.Users.AnyAsync(u => u.Mobile == mobile)) throw new AppException("Error_MobileTaken");
 
         var user = new AppUser
         {
@@ -86,7 +101,7 @@ public sealed class UserStore(IDbContextFactory<AppDbContext> dbFactory)
 
     public async Task<UserDto> UpdateAsync(UserInfo actor, int id, UserEditModel model)
     {
-        RequireAdmin(actor);
+        RequireManager(actor);
         Validate(model, requirePassword: false);
         if (id == actor.Id && (model.Role != UserRole.Admin || !model.IsActive))
             throw new AppException("Error_CannotLockSelf");
@@ -96,6 +111,10 @@ public sealed class UserStore(IDbContextFactory<AppDbContext> dbFactory)
         var normalized = AppUser.Normalize(model.Email);
         if (normalized != user.NormalizedEmail && await db.Users.AnyAsync(u => u.NormalizedEmail == normalized))
             throw new AppException("Error_EmailTaken");
+        var mobile = MobileNumber.Normalize(model.Mobile);
+        if (mobile is not null && await db.Users.AnyAsync(u => u.Id != id && u.Mobile == mobile))
+            throw new AppException("Error_MobileTaken");
+        CheckGrants(actor, model, user);
 
         Apply(user, model);
         if (!string.IsNullOrEmpty(model.Password))
@@ -110,10 +129,11 @@ public sealed class UserStore(IDbContextFactory<AppDbContext> dbFactory)
         user.FullName = model.FullName.Trim();
         user.Email = model.Email.Trim();
         user.NormalizedEmail = AppUser.Normalize(model.Email);
+        user.Mobile = MobileNumber.Normalize(model.Mobile);
         user.Designation = model.Designation.Trim();
         user.Role = model.Role;
         user.AllowedModules = model.AllowedModules.Where(ModuleCatalog.IsValidKey).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        user.CanPrintLetter = model.CanPrintLetter;
+        user.Permissions = model.Role == UserRole.Admin ? [] : model.Permissions.Where(Perm.IsKnown).Distinct().ToList();
         user.IsActive = model.IsActive;
     }
 
@@ -122,14 +142,29 @@ public sealed class UserStore(IDbContextFactory<AppDbContext> dbFactory)
         if (string.IsNullOrWhiteSpace(model.FullName) || string.IsNullOrWhiteSpace(model.Email) || string.IsNullOrWhiteSpace(model.Designation))
             throw new AppException("Users_FillRequired");
         if (!model.Email.Contains('@')) throw new AppException("Error_EmailInvalid");
+        if (!string.IsNullOrWhiteSpace(model.Mobile) && !MobileNumber.IsValid(MobileNumber.Normalize(model.Mobile)))
+            throw new AppException("Error_MobileInvalid");
         if (requirePassword && string.IsNullOrEmpty(model.Password)) throw new AppException("Users_PasswordRequired");
         if (!string.IsNullOrEmpty(model.Password) && model.Password.Length < MinPasswordLength)
             throw new AppException("Error_PasswordTooShort");
     }
 
-    private static void RequireAdmin(UserInfo actor)
+    private static void RequireManager(UserInfo actor)
     {
-        if (!actor.IsAdmin) throw new AppException("NotAllowed");
+        if (!actor.Can(Perm.UsersManage)) throw new AppException("NotAllowed");
+    }
+
+    /// <summary>
+    /// A user manager who is not an admin cannot make or touch admins, and can grant only the permissions they hold
+    /// themselves (ones the user already had are kept as they were).
+    /// </summary>
+    private static void CheckGrants(UserInfo actor, UserEditModel model, AppUser? previous)
+    {
+        if (actor.IsAdmin) return;
+        if (model.Role == UserRole.Admin || previous?.Role == UserRole.Admin) throw new AppException("NotAllowed");
+        var had = previous?.Permissions ?? [];
+        if (model.Permissions.Where(Perm.IsKnown).Any(p => !actor.Can(p) && !had.Contains(p))) throw new AppException("NotAllowed");
+        if (had.Any(p => Perm.IsKnown(p) && !actor.Can(p) && !model.Permissions.Contains(p))) throw new AppException("NotAllowed");
     }
 
     #endregion
@@ -156,7 +191,7 @@ public sealed class UserStore(IDbContextFactory<AppDbContext> dbFactory)
             db.Users.Add(new AppUser
             {
                 FullName = "Admin User", Email = email.Trim(), NormalizedEmail = normalized, Designation = "Administrator",
-                Role = UserRole.Admin, AllowedModules = [], CanPrintLetter = true, IsActive = true,
+                Role = UserRole.Admin, AllowedModules = [], IsActive = true,
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(password, BcryptWorkFactor), CreatedAtUtc = DateTime.UtcNow,
             });
         }

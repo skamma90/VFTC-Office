@@ -17,10 +17,10 @@
 
     <EditForm Model="_model" OnValidSubmit="SubmitAsync" FormName="login">
         <MudStack Spacing="3">
-            <MudTextField @bind-Value="_model.Email" Label="@T["Login_Email"]" Variant="Variant.Outlined"
-                          InputType="InputType.Email" Placeholder="user@vftc.gov.np" Required="true"
-                          RequiredError="@T["Login_EmailRequired"]" AutoFocus="true"
-                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Email" Class="login-field" />
+            <MudTextField @bind-Value="_model.Email" Label="@T["Login_EmailOrMobile"]" Variant="Variant.Outlined"
+                          InputType="InputType.Text" Placeholder="user@vftc.gov.np / 98XXXXXXXX" Required="true"
+                          RequiredError="@T["Login_EmailRequired"]" AutoFocus="true" UserAttributes="@(new() { ["autocomplete"] = "username" })"
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.AccountCircle" Class="login-field" />
             <MudTextField @bind-Value="_model.Password" Label="@T["Login_Password"]" Variant="Variant.Outlined"
                           InputType="@(_showPassword ? InputType.Text : InputType.Password)" Required="true"
                           RequiredError="@T["Login_PasswordRequired"]"

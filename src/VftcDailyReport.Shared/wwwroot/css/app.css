@@ -238,3 +238,21 @@ html, body {
 .report-line-sn { min-width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;
     background: var(--mud-palette-primary); color: #fff; font-weight: 700; font-size: .85rem; }
 .report-preview { position: sticky; top: 76px; }
+
+/* Records: every item's totals side by side */
+.totals-table tr.clickable { cursor: pointer; }
+.totals-table tr.clickable:hover td { background: var(--mud-palette-action-default-hover); }
+.totals-table tr.muted td { color: var(--mud-palette-text-secondary); }
+.totals-table tfoot td { border-top: 2px solid var(--app-border); border-bottom: none; }
+.item-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+.field-sums { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.field-sum { white-space: nowrap; font-size: .84rem; }
+
+/* Users: permissions */
+.perm-group { margin-top: 10px; padding: 8px 10px; border: 1px solid var(--app-border); border-radius: 8px; }
+.perm-group-title { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: .85rem; margin-bottom: 4px; }
+.perm-row { margin-bottom: 2px; }
+.perm-row .mud-switch { margin: 0; }
+.perm-hint { font-size: .76rem; color: var(--mud-palette-text-secondary); margin: -6px 0 4px 46px; }
+.perm-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.perm-chip { font-size: .72rem; padding: 1px 8px; border-radius: 10px; background: var(--mud-palette-primary-lighten, #e3ecff); color: var(--mud-palette-primary-text, #fff); background: var(--mud-palette-action-default-hover); color: inherit; white-space: nowrap; }

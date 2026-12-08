@@ -213,7 +213,9 @@ public sealed class MongoImporter(IDocumentSource mongo, IDbContextFactory<AppDb
                 PasswordHash = hash,
                 Role = role,
                 AllowedModules = modules,
-                CanPrintLetter = !doc.TryGetValue("canPrintLetter", out var cp) || !cp.IsBoolean || cp.AsBoolean,
+                Permissions = !doc.TryGetValue("canPrintLetter", out var cp) || !cp.IsBoolean || cp.AsBoolean
+                    ? [Perm.RecordsView, Perm.RecordsExport, Perm.LetterPrint]
+                    : [Perm.RecordsView, Perm.RecordsExport],
                 IsActive = true,
                 CreatedAtUtc = CreatedAt(doc),
                 UpdatedAtUtc = Date(doc, "updatedAt"),

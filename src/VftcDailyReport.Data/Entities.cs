@@ -9,13 +9,16 @@ public sealed class AppUser
     public string Email { get; set; } = "";
     /// <summary>Lower-case, trimmed e-mail — unique, used to sign in.</summary>
     public string NormalizedEmail { get; set; } = "";
+    /// <summary>Optional mobile number, digits only (see MobileNumber.Normalize) — unique; can be used to sign in.</summary>
+    public string? Mobile { get; set; }
     public string Designation { get; set; } = "";
     /// <summary>bcrypt hash (the same format the old Node app used, so old passwords still work).</summary>
     public string PasswordHash { get; set; } = "";
     public UserRole Role { get; set; }
     /// <summary>Keys of the items a user (not admin) may enter data in.</summary>
     public List<string> AllowedModules { get; set; } = [];
-    public bool CanPrintLetter { get; set; } = true;
+    /// <summary>What a user (not admin) may do besides data entry: keys from <c>Perm</c>.</summary>
+    public List<string> Permissions { get; set; } = [];
     /// <summary>An inactive user can't sign in; their records stay.</summary>
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAtUtc { get; set; }

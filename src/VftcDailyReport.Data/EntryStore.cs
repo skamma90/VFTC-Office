@@ -5,15 +5,18 @@ using VftcDailyReport.Shared.Services;
 namespace VftcDailyReport.Data;
 
 /// <summary>
-/// Daily records of every item. The rules: a user enters data only in items granted to them; only admins record
-/// against a past day, change a past day's record, or delete; numbers are never negative; no day in the future.
+/// Daily records of every item. The rules: a user enters data only in items granted to them; recording against a past
+/// day or changing a past day's record needs <see cref="Perm.EntriesBackdate"/>, deleting <see cref="Perm.EntriesDelete"/>;
+/// numbers are never negative; no day in the future.
 /// </summary>
 public sealed class EntryStore(IDbContextFactory<AppDbContext> dbFactory, CatalogStore catalogs)
 {
-    public async Task<IReadOnlyList<EntryDto>> GetAsync(string module, DateOnly from, DateOnly to)
+    /// <summary>Records of one item: for those who enter its data, or who may view records.</summary>
+    public async Task<IReadOnlyList<EntryDto>> GetAsync(UserInfo actor, string module, DateOnly from, DateOnly to)
     {
         var catalog = await catalogs.GetAsync();
         var def = catalog.Get(module);
+        if (!actor.HasModule(def.Key) && !actor.Can(Perm.RecordsView)) throw new AppException("NotAllowed");
         await using var db = await dbFactory.CreateDbContextAsync();
         var rows = await Query(db)
             .Where(e => e.ItemId == def.Id && e.EntryDate >= from && e.EntryDate <= to)
@@ -42,7 +45,7 @@ public sealed class EntryStore(IDbContextFactory<AppDbContext> dbFactory, Catalo
         Validate(def, input);
 
         var today = OfficeDates.Today;
-        var day = actor.IsAdmin && input.EntryDate is { } wanted ? wanted : today;
+        var day = actor.Can(Perm.EntriesBackdate) && input.EntryDate is { } wanted ? wanted : today;
         if (day > today) throw new AppException("Error_FutureDate");
 
         var entry = new DailyEntry { ItemId = def.Id, EntryDate = day, CreatedAtUtc = DateTime.UtcNow, CreatedById = actor.Id };
@@ -62,7 +65,7 @@ public sealed class EntryStore(IDbContextFactory<AppDbContext> dbFactory, Catalo
                     ?? throw new AppException("Error_RecordNotFound");
         var def = catalog.Find(entry.ItemId) ?? throw new AppException("Error_RecordNotFound");
         RequireModule(actor, def);
-        if (!actor.IsAdmin && entry.EntryDate != OfficeDates.Today) throw new AppException("Entry_OnlyToday");
+        if (!actor.Can(Perm.EntriesBackdate) && entry.EntryDate != OfficeDates.Today) throw new AppException("Entry_OnlyToday");
         Validate(def, input);
 
         SetValues(entry, def, input);
@@ -75,7 +78,7 @@ public sealed class EntryStore(IDbContextFactory<AppDbContext> dbFactory, Catalo
     /// <summary>Deletes a record; returns it as it was (for the live notification).</summary>
     public async Task<EntryDto> DeleteAsync(UserInfo actor, int id)
     {
-        if (!actor.IsAdmin) throw new AppException("NotAllowed");
+        if (!actor.Can(Perm.EntriesDelete)) throw new AppException("NotAllowed");
         var catalog = await catalogs.GetAsync();
         await using var db = await dbFactory.CreateDbContextAsync();
         var dto = await LoadDtoAsync(db, catalog, id);

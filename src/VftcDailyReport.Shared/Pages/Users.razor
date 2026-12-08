@@ -4,7 +4,7 @@
 
 <PageTitle>@T["Nav_Users"] · @T["OfficeName"]</PageTitle>
 
-@if (!IsAdmin)
+@if (!Can(Perm.UsersManage))
 {
     <NotAllowed />
 }
@@ -24,11 +24,17 @@ else
                     <MudStack Spacing="3">
                         <MudTextField @bind-Value="_form.FullName" Label="@(T["Users_FullName"] + " *")" Variant="Variant.Outlined" Margin="Margin.Dense" />
                         <MudTextField @bind-Value="_form.Email" Label="@(T["Users_Email"] + " *")" Variant="Variant.Outlined" Margin="Margin.Dense" InputType="InputType.Email" />
+                        <MudTextField @bind-Value="_form.Mobile" Label="@T["Users_Mobile"]" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                      InputType="InputType.Telephone" Placeholder="98XXXXXXXX" HelperText="@T["Users_MobileHint"]"
+                                      Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.PhoneAndroid" />
                         <MudTextField @bind-Value="_form.Designation" Label="@(T["Users_Designation"] + " *")" Variant="Variant.Outlined" Margin="Margin.Dense" />
-                        <MudSelect T="UserRole" @bind-Value="_form.Role" Label="@T["Users_Role"]" Variant="Variant.Outlined" Dense="true">
-                            <MudSelectItem T="UserRole" Value="UserRole.User">@T["Role_User"]</MudSelectItem>
-                            <MudSelectItem T="UserRole" Value="UserRole.Admin">@T["Role_Admin"]</MudSelectItem>
-                        </MudSelect>
+                        @if (IsAdmin)
+                        {
+                            <MudSelect T="UserRole" @bind-Value="_form.Role" Label="@T["Users_Role"]" Variant="Variant.Outlined" Dense="true">
+                                <MudSelectItem T="UserRole" Value="UserRole.User">@T["Role_User"]</MudSelectItem>
+                                <MudSelectItem T="UserRole" Value="UserRole.Admin">@T["Role_Admin"]</MudSelectItem>
+                            </MudSelect>
+                        }
 
                         @if (_form.Role == UserRole.User)
                         {
@@ -50,7 +56,24 @@ else
                                 </div>
                                 <MudText Typo="Typo.caption" Class="muted">@T["Users_ModulesHint"]</MudText>
                             </div>
-                            <MudSwitch T="bool" @bind-Value="_form.CanPrintLetter" Color="Color.Primary" Label="@T["Users_CanPrint"]" />
+                            <div>
+                                <MudText Typo="Typo.subtitle2">@T["Users_Permissions"]</MudText>
+                                @foreach (var g in Perm.Groups)
+                                {
+                                    <div class="perm-group">
+                                        <div class="perm-group-title"><MudIcon Icon="@g.Icon" Size="Size.Small" /> @T[g.TitleKey]</div>
+                                        @foreach (var p in g.Keys)
+                                        {
+                                            var key = p;
+                                            <div class="perm-row">
+                                                <MudSwitch T="bool" Value="_form.Permissions.Contains(key)" ValueChanged="v => SetPermission(key, v)"
+                                                           Color="Color.Primary" Size="Size.Small" Disabled="!Can(key)" Label="@T[Perm.TextKey(key)]" />
+                                                <div class="perm-hint">@T[Perm.TextKey(key) + "_Hint"]</div>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </div>
                         }
                         else
                         {
@@ -96,10 +119,10 @@ else
                         <thead>
                             <tr>
                                 <th>@T["Users_FullName"]</th>
-                                <th>@T["Users_Email"]</th>
+                                <th>@T["Users_Login"]</th>
                                 <th>@T["Users_Role"]</th>
                                 <th>@T["Users_Modules"]</th>
-                                <th>@T["Users_Letter"]</th>
+                                <th>@T["Users_Permissions"]</th>
                                 <th>@T["Users_Status"]</th>
                                 <th class="actions"></th>
                             </tr>
@@ -109,19 +132,37 @@ else
                             {
                                 <tr class="@(_editingId == u.Id ? "row-editing" : u.IsActive ? null : "row-inactive")">
                                     <td><b>@u.FullName</b><div class="muted small">@u.Designation</div></td>
-                                    <td>@u.Email</td>
+                                    <td>@u.Email@if (u.Mobile is not null){<div class="muted small">📱 @u.Mobile</div>}</td>
                                     <td>
                                         <MudChip T="string" Size="Size.Small" Color="@(u.Role == UserRole.Admin ? Color.Primary : Color.Default)">
                                             @(u.Role == UserRole.Admin ? T["Role_Admin"] : T["Role_User"])
                                         </MudChip>
                                     </td>
                                     <td>@ModulesLabel(u)</td>
-                                    <td>@(u.Role == UserRole.Admin || u.CanPrintLetter ? T["Yes"] : T["No"])</td>
+                                    <td>
+                                        @if (u.Role == UserRole.Admin)
+                                        {
+                                            <span class="muted small">@T["Users_AllPermissions"]</span>
+                                        }
+                                        else
+                                        {
+                                            <div class="perm-chips">
+                                                @foreach (var p in Perm.All.Where(u.Permissions.Contains))
+                                                {
+                                                    <span class="perm-chip" title="@T[Perm.TextKey(p) + "_Hint"]">@T[Perm.TextKey(p)]</span>
+                                                }
+                                                @if (u.Permissions.Count == 0)
+                                                {
+                                                    <span class="muted small">—</span>
+                                                }
+                                            </div>
+                                        }
+                                    </td>
                                     <td>
                                         <span class="@(u.IsActive ? "status-on" : "status-off")">@(u.IsActive ? T["Users_ActiveShort"] : T["Users_Inactive"])</span>
                                     </td>
                                     <td class="actions">
-                                        <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" Color="Color.Warning"
+                                        <MudIconButton Disabled="@(!IsAdmin && u.Role == UserRole.Admin)" Icon="@Icons.Material.Filled.Edit" Size="Size.Small" Color="Color.Warning"
                                                        OnClick="() => Edit(u)" title="@T["Edit"]" />
                                     </td>
                                 </tr>
@@ -147,9 +188,14 @@ else
 
     private IEnumerable<UserDto> Filtered => string.IsNullOrWhiteSpace(_search)
         ? _users
-        : _users.Where(u => $"{u.FullName} {u.Email} {u.Designation}".Contains(_search.Trim(), StringComparison.OrdinalIgnoreCase));
+        : _users.Where(u => $"{u.FullName} {u.Email} {u.Mobile} {u.Designation}".Contains(_search.Trim(), StringComparison.OrdinalIgnoreCase));
 
-    protected override Task OnInitializedAsync() => IsAdmin ? LoadAsync() : Task.CompletedTask;
+    protected override Task OnInitializedAsync()
+    {
+        if (!Can(Perm.UsersManage)) return Task.CompletedTask;
+        Reset();
+        return LoadAsync();
+    }
 
     private async Task LoadAsync()
     {
@@ -181,15 +227,21 @@ else
         _editingId = u.Id;
         _form = new UserEditModel
         {
-            FullName = u.FullName, Email = u.Email, Designation = u.Designation, Role = u.Role,
-            AllowedModules = [.. u.AllowedModules], CanPrintLetter = u.CanPrintLetter, IsActive = u.IsActive,
+            FullName = u.FullName, Email = u.Email, Mobile = u.Mobile, Designation = u.Designation, Role = u.Role,
+            AllowedModules = [.. u.AllowedModules], Permissions = [.. u.Permissions], IsActive = u.IsActive,
         };
     }
 
     private void Reset()
     {
         _editingId = null;
-        _form = new UserEditModel { AllowedModules = [.. Items.Keys] };
+        _form = new UserEditModel { AllowedModules = [.. Items.Keys], Permissions = [.. Perm.Defaults.Where(Can)] };
+    }
+
+    private void SetPermission(string key, bool on)
+    {
+        _form.Permissions.Remove(key);
+        if (on) _form.Permissions.Add(key);
     }
 
     private async Task SaveAsync()

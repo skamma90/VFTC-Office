@@ -26,6 +26,9 @@ public abstract class AppPageBase : ComponentBase, IDisposable
     protected UserInfo? CurrentUser => Session.CurrentUser;
     protected bool IsAdmin => CurrentUser?.IsAdmin == true;
 
+    /// <summary>Whether the signed-in user holds a permission (admins hold every one).</summary>
+    protected bool Can(string permission) => CurrentUser?.Can(permission) == true;
+
     protected override void OnInitialized()
     {
         Language.CultureChanged += OnLanguageChanged;

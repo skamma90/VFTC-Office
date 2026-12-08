@@ -5,7 +5,7 @@
 
 <PageTitle>@T["Nav_Items"] · @T["OfficeName"]</PageTitle>
 
-@if (!IsAdmin)
+@if (!Can(Perm.ItemsManage))
 {
     <NotAllowed />
 }

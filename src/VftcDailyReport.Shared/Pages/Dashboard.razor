@@ -62,8 +62,11 @@
                     {
                         <MudButton Href="letter" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Description">@T["Nav_Letter"]</MudButton>
                     }
-                    <MudButton Href="records" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.ManageSearch">@T["Nav_Records"]</MudButton>
-                    @if (IsAdmin)
+                    @if (Can(Perm.RecordsView))
+                    {
+                        <MudButton Href="records/all-items" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.ManageSearch">@T["Nav_Records"]</MudButton>
+                    }
+                    @if (Can(Perm.ReportsSummary))
                     {
                         <MudButton Href="reports/summary" Variant="Variant.Outlined" Color="Color.Tertiary" StartIcon="@Icons.Material.Filled.TableView">@T["Nav_Summary"]</MudButton>
                     }

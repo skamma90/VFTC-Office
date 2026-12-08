@@ -18,26 +18,44 @@
             </MudNavGroup>
         }
 
-        <MudNavGroup Title="@T["Nav_Reports"]" Icon="@Icons.Material.Filled.Assessment" Expanded="true">
-            <MudNavLink Href="records" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.ManageSearch">@T["Nav_Records"]</MudNavLink>
-            @if (User.MayPrintLetter)
-            {
-                <MudNavLink Href="letter" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Description">@T["Nav_Letter"]</MudNavLink>
-            }
-            @if (User.IsAdmin)
-            {
-                <MudNavLink Href="reports/summary" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.TableView">@T["Nav_Summary"]</MudNavLink>
-            }
-        </MudNavGroup>
+        @if (User.Can(Perm.RecordsView) || User.AllowedModules.Count > 0 || User.MayPrintLetter || User.Can(Perm.ReportsSummary))
+        {
+            <MudNavGroup Title="@T["Nav_Reports"]" Icon="@Icons.Material.Filled.Assessment" Expanded="true">
+                @if (User.Can(Perm.RecordsView) || User.AllowedModules.Count > 0)
+                {
+                    <MudNavLink Href="records" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.ManageSearch">@T["Nav_Records"]</MudNavLink>
+                }
+                @if (User.MayPrintLetter)
+                {
+                    <MudNavLink Href="letter" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Description">@T["Nav_Letter"]</MudNavLink>
+                }
+                @if (User.Can(Perm.ReportsSummary))
+                {
+                    <MudNavLink Href="reports/summary" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.TableView">@T["Nav_Summary"]</MudNavLink>
+                }
+            </MudNavGroup>
+        }
 
-        @if (User.IsAdmin)
+        @if (User.HasAdminArea)
         {
             <MudNavGroup Title="@T["Nav_Admin"]" Icon="@Icons.Material.Filled.AdminPanelSettings" Expanded="true">
-                <MudNavLink Href="admin/progress-excel" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.SyncAlt">@T["Nav_ProgressExcel"]</MudNavLink>
-                <MudNavLink Href="admin/users" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.People">@T["Nav_Users"]</MudNavLink>
-                <MudNavLink Href="admin/items" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Category">@T["Nav_Items"]</MudNavLink>
-                <MudNavLink Href="admin/report-settings" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Tune">@T["Nav_ReportSettings"]</MudNavLink>
-                <MudNavLink Href="admin/letter-pad" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Article">@T["Nav_LetterPad"]</MudNavLink>
+                @if (User.Can(Perm.ProgressExcel))
+                {
+                    <MudNavLink Href="admin/progress-excel" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.SyncAlt">@T["Nav_ProgressExcel"]</MudNavLink>
+                }
+                @if (User.Can(Perm.UsersManage))
+                {
+                    <MudNavLink Href="admin/users" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.People">@T["Nav_Users"]</MudNavLink>
+                }
+                @if (User.Can(Perm.ItemsManage))
+                {
+                    <MudNavLink Href="admin/items" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Category">@T["Nav_Items"]</MudNavLink>
+                }
+                @if (User.Can(Perm.ReportSettings))
+                {
+                    <MudNavLink Href="admin/report-settings" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Tune">@T["Nav_ReportSettings"]</MudNavLink>
+                    <MudNavLink Href="admin/letter-pad" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Article">@T["Nav_LetterPad"]</MudNavLink>
+                }
             </MudNavGroup>
         }
 

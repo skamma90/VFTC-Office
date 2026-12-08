@@ -145,7 +145,7 @@ else
                                             <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" Color="Color.Warning"
                                                            OnClick="() => StartEdit(row)" title="@T["Edit"]" />
                                         }
-                                        @if (IsAdmin)
+                                        @if (Can(Perm.EntriesDelete))
                                         {
                                             <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error"
                                                            OnClick="() => DeleteAsync(row)" title="@T["Delete"]" />
@@ -189,8 +189,8 @@ else
     private bool _loading, _saving;
 
     /// <summary>Admins may record against any past day; others only today.</summary>
-    private bool CanWriteDay => IsAdmin || (_editing?.EntryDate ?? _day) == OfficeDates.Today;
-    private bool CanEdit(EntryDto row) => IsAdmin || row.EntryDate == OfficeDates.Today;
+    private bool CanWriteDay => Can(Perm.EntriesBackdate) || (_editing?.EntryDate ?? _day) == OfficeDates.Today;
+    private bool CanEdit(EntryDto row) => Can(Perm.EntriesBackdate) || row.EntryDate == OfficeDates.Today;
 
     protected override void OnInitialized()
     {

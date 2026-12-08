@@ -10,14 +10,20 @@ public sealed record UserInfo(
     string Designation,
     UserRole Role,
     IReadOnlyList<string> AllowedModules,
-    bool CanPrintLetter)
+    IReadOnlyList<string> Permissions)
 {
     public bool IsAdmin => Role == UserRole.Admin;
 
-    /// <summary>Admins may use every module; others only those granted.</summary>
+    /// <summary>Admins may use every item; others only those granted.</summary>
     public bool HasModule(string key) => IsAdmin || AllowedModules.Contains(key, StringComparer.OrdinalIgnoreCase);
 
-    public bool MayPrintLetter => IsAdmin || CanPrintLetter;
+    /// <summary>Whether the user may do this (see <see cref="Perm"/>); admins may do everything.</summary>
+    public bool Can(string permission) => IsAdmin || Permissions.Contains(permission);
+
+    public bool MayPrintLetter => Can(Perm.LetterPrint);
+
+    /// <summary>Whether any administration page is open to the user.</summary>
+    public bool HasAdminArea => IsAdmin || Perm.AdminArea.Any(Permissions.Contains);
 }
 
 /// <summary>A user as listed on the user-management page.</summary>
@@ -26,10 +32,11 @@ public sealed class UserDto
     public int Id { get; set; }
     public string FullName { get; set; } = "";
     public string Email { get; set; } = "";
+    public string? Mobile { get; set; }
     public string Designation { get; set; } = "";
     public UserRole Role { get; set; }
     public List<string> AllowedModules { get; set; } = [];
-    public bool CanPrintLetter { get; set; } = true;
+    public List<string> Permissions { get; set; } = [];
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; set; }
 }
@@ -39,10 +46,12 @@ public sealed class UserEditModel
 {
     public string FullName { get; set; } = "";
     public string Email { get; set; } = "";
+    /// <summary>Optional; the user can sign in with it instead of the e-mail.</summary>
+    public string? Mobile { get; set; }
     public string Designation { get; set; } = "";
     public UserRole Role { get; set; } = UserRole.User;
     public List<string> AllowedModules { get; set; } = [];
-    public bool CanPrintLetter { get; set; } = true;
+    public List<string> Permissions { get; set; } = [.. Perm.Defaults];
     public bool IsActive { get; set; } = true;
     public string? Password { get; set; }
 }

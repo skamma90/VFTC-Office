@@ -33,7 +33,7 @@ public sealed class CatalogStore(IDbContextFactory<AppDbContext> dbFactory)
 
     public async Task<ModuleDefinition> SaveItemAsync(UserInfo actor, ItemEditModel model)
     {
-        RequireAdmin(actor);
+        Require(actor, Perm.ItemsManage);
         Normalize(model);
         Validate(model);
 
@@ -110,7 +110,7 @@ public sealed class CatalogStore(IDbContextFactory<AppDbContext> dbFactory)
 
     public async Task ReorderAsync(UserInfo actor, IReadOnlyList<int> ids)
     {
-        RequireAdmin(actor);
+        Require(actor, Perm.ItemsManage);
         await using var db = await dbFactory.CreateDbContextAsync();
         var items = await db.Items.ToListAsync();
         var order = ids.Select((id, i) => (id, i)).ToDictionary(x => x.id, x => x.i + 1);
@@ -121,7 +121,7 @@ public sealed class CatalogStore(IDbContextFactory<AppDbContext> dbFactory)
 
     public async Task DeleteItemAsync(UserInfo actor, int id)
     {
-        RequireAdmin(actor);
+        Require(actor, Perm.ItemsManage);
         await using var db = await dbFactory.CreateDbContextAsync();
         if (await db.Entries.AnyAsync(e => e.ItemId == id)) throw new AppException("Items_HasRecords");
         await db.Items.Where(i => i.Id == id).ExecuteDeleteAsync();
@@ -192,7 +192,7 @@ public sealed class CatalogStore(IDbContextFactory<AppDbContext> dbFactory)
 
     public async Task SaveTapasilLinesAsync(UserInfo actor, IReadOnlyList<TapasilLine> lines)
     {
-        RequireAdmin(actor);
+        Require(actor, Perm.ReportSettings);
         if (lines.Any(l => string.IsNullOrWhiteSpace(l.Name))) throw new AppException("Report_NameRequired");
 
         await using var db = await dbFactory.CreateDbContextAsync();
@@ -237,7 +237,7 @@ public sealed class CatalogStore(IDbContextFactory<AppDbContext> dbFactory)
 
     public async Task SaveLetterPadAsync(UserInfo actor, LetterPadModel model)
     {
-        RequireAdmin(actor);
+        Require(actor, Perm.ReportSettings);
         CheckImage(model.Header);
         CheckImage(model.Footer);
         var text = string.IsNullOrWhiteSpace(model.FooterText) ? null : model.FooterText.Trim();
@@ -286,9 +286,9 @@ public sealed class CatalogStore(IDbContextFactory<AppDbContext> dbFactory)
         }
     }
 
-    private static void RequireAdmin(UserInfo actor)
+    private static void Require(UserInfo actor, string permission)
     {
-        if (!actor.IsAdmin) throw new AppException("NotAllowed");
+        if (!actor.Can(permission)) throw new AppException("NotAllowed");
     }
 
     public static ModuleDefinition ToDefinition(Item i) => new()

@@ -26,6 +26,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             u.Property(x => x.PasswordHash).HasMaxLength(100).IsRequired();
             u.Property(x => x.Role).HasConversion<string>().HasMaxLength(10);
             u.Property(x => x.AllowedModules); // stored as a JSON array
+            u.Property(x => x.Permissions);    // stored as a JSON array
+            u.Property(x => x.Mobile).HasMaxLength(15).IsUnicode(false);
+            u.HasIndex(x => x.Mobile).IsUnique().HasFilter("[Mobile] IS NOT NULL");
             u.Property(x => x.LegacyId).HasMaxLength(24);
             u.HasIndex(x => x.LegacyId).IsUnique().HasFilter("[LegacyId] IS NOT NULL");
             u.HasOne<AppUser>().WithMany().HasForeignKey(x => x.CreatedById).OnDelete(DeleteBehavior.NoAction);

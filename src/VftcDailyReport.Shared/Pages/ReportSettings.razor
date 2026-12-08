@@ -5,7 +5,7 @@
 
 <PageTitle>@T["Nav_ReportSettings"] · @T["OfficeName"]</PageTitle>
 
-@if (!IsAdmin)
+@if (!Can(Perm.ReportSettings))
 {
     <NotAllowed />
 }
@@ -101,7 +101,7 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        if (!IsAdmin) return;
+        if (!Can(Perm.ReportSettings)) return;
         LoadFromCatalog();
         await RunAsync(async () => _totals = await Entries.GetTotalsAsync(OfficeDates.Today, OfficeDates.Today));
     }

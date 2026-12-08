@@ -17,7 +17,10 @@ else
         <Actions>
             <BsDateField Value="_day" ValueChanged="SetDayAsync" Max="OfficeDates.Today" Label="@T["Letter_DataDay"]" Class="letter-day" />
             <MudButton Variant="Variant.Outlined" OnClick="LoadAsync" Disabled="_loading" StartIcon="@Icons.Material.Filled.Refresh">@T["Letter_Reload"]</MudButton>
-            <MudButton Variant="Variant.Outlined" Color="Color.Success" OnClick="DownloadAsync" StartIcon="@Icons.Material.Filled.FileDownload">@T["DownloadExcel"]</MudButton>
+            @if (Can(Perm.RecordsExport))
+            {
+                <MudButton Variant="Variant.Outlined" Color="Color.Success" OnClick="DownloadAsync" StartIcon="@Icons.Material.Filled.FileDownload">@T["DownloadExcel"]</MudButton>
+            }
             <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Files.PrintAsync" StartIcon="@Icons.Material.Filled.Print">@T["Print"]</MudButton>
         </Actions>
     </PageHeader>

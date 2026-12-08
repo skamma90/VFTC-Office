@@ -7,6 +7,7 @@
   <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="Col_Date" xml:space="preserve"><value>Date</value></data>
   <data name="Col_EnteredBy" xml:space="preserve"><value>Entered by</value></data>
+  <data name="Col_SN" xml:space="preserve"><value>S.N.</value></data>
   <data name="Col_Time" xml:space="preserve"><value>Time</value></data>
   <data name="Col_Total" xml:space="preserve"><value>Total</value></data>
   <data name="Create" xml:space="preserve"><value>Create</value></data>
@@ -46,6 +47,8 @@
   <data name="Error_EmailTaken" xml:space="preserve"><value>Another user already has this email.</value></data>
   <data name="Error_ExcelBroken" xml:space="preserve"><value>The Excel file could not be read; it may be damaged.</value></data>
   <data name="Error_FutureDate" xml:space="preserve"><value>Records cannot be entered for a future date.</value></data>
+  <data name="Error_MobileInvalid" xml:space="preserve"><value>Enter a valid mobile number (7–15 digits).</value></data>
+  <data name="Error_MobileTaken" xml:space="preserve"><value>Another user already has this mobile number.</value></data>
   <data name="Error_Negative" xml:space="preserve"><value>Numbers cannot be negative.</value></data>
   <data name="Error_Network" xml:space="preserve"><value>Could not reach the server. Check the connection.</value></data>
   <data name="Error_NoAllDataSheet" xml:space="preserve"><value>The Excel has no "All Data" sheet.</value></data>
@@ -135,6 +138,7 @@
   <data name="Loading" xml:space="preserve"><value>Loading…</value></data>
   <data name="Login_Checking" xml:space="preserve"><value>Checking…</value></data>
   <data name="Login_Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Login_EmailOrMobile" xml:space="preserve"><value>Email or mobile number</value></data>
   <data name="Login_EmailRequired" xml:space="preserve"><value>Enter your email.</value></data>
   <data name="Login_Failed" xml:space="preserve"><value>Wrong email or password.</value></data>
   <data name="Login_Footer" xml:space="preserve"><value>Government of Nepal · Ministry of Physical Infrastructure and Transport</value></data>
@@ -177,6 +181,29 @@
   <data name="Password_Submit" xml:space="preserve"><value>Change password</value></data>
   <data name="Password_Subtitle" xml:space="preserve"><value>Choose a new password for your account.</value></data>
   <data name="Password_Title" xml:space="preserve"><value>Change password</value></data>
+  <data name="Perm_Group_Admin" xml:space="preserve"><value>Administration</value></data>
+  <data name="Perm_Group_Entries" xml:space="preserve"><value>Records</value></data>
+  <data name="Perm_Group_Reports" xml:space="preserve"><value>Reports</value></data>
+  <data name="Perm_entries_backdate" xml:space="preserve"><value>Past days</value></data>
+  <data name="Perm_entries_backdate_Hint" xml:space="preserve"><value>Record against a past day and change past days' records</value></data>
+  <data name="Perm_entries_delete" xml:space="preserve"><value>Delete records</value></data>
+  <data name="Perm_entries_delete_Hint" xml:space="preserve"><value>Remove a record for good</value></data>
+  <data name="Perm_items_manage" xml:space="preserve"><value>Manage items</value></data>
+  <data name="Perm_items_manage_Hint" xml:space="preserve"><value>Add, change and order the data-entry items</value></data>
+  <data name="Perm_letter_print" xml:space="preserve"><value>Print the letter</value></data>
+  <data name="Perm_letter_print_Hint" xml:space="preserve"><value>Open and print the daily progress letter</value></data>
+  <data name="Perm_progress_excel" xml:space="preserve"><value>Progress Excel</value></data>
+  <data name="Perm_progress_excel_Hint" xml:space="preserve"><value>Fill the yearly progress workbook</value></data>
+  <data name="Perm_records_export" xml:space="preserve"><value>Download Excel</value></data>
+  <data name="Perm_records_export_Hint" xml:space="preserve"><value>Download records, letter and summary as Excel</value></data>
+  <data name="Perm_records_view" xml:space="preserve"><value>View all records</value></data>
+  <data name="Perm_records_view_Hint" xml:space="preserve"><value>See every item's records and totals (otherwise only their own items)</value></data>
+  <data name="Perm_reports_settings" xml:space="preserve"><value>Report setup &amp; letter pad</value></data>
+  <data name="Perm_reports_settings_Hint" xml:space="preserve"><value>Choose the तपसिल lines and set the letter header / footer</value></data>
+  <data name="Perm_reports_summary" xml:space="preserve"><value>Summary report</value></data>
+  <data name="Perm_reports_summary_Hint" xml:space="preserve"><value>Totals over any date range</value></data>
+  <data name="Perm_users_manage" xml:space="preserve"><value>Manage users</value></data>
+  <data name="Perm_users_manage_Hint" xml:space="preserve"><value>Add and edit users (not admins); can give only the permissions they have</value></data>
   <data name="PreviousDay" xml:space="preserve"><value>Previous day</value></data>
   <data name="Print" xml:space="preserve"><value>Print</value></data>
   <data name="Progress_AlreadyHasData" xml:space="preserve"><value>{0} already has records in the database.</value></data>
@@ -206,9 +233,13 @@
   <data name="Progress_ToExcel" xml:space="preserve"><value>Database → Excel</value></data>
   <data name="Progress_ToExcelHint" xml:space="preserve"><value>Pick Progress Records.xlsm to find dates that have data here but are not yet in the Excel.</value></data>
   <data name="Progress_WritesBack" xml:space="preserve"><value>The picked file is saved in place.</value></data>
+  <data name="Records_AllItems" xml:space="preserve"><value>All items — totals</value></data>
   <data name="Records_Count" xml:space="preserve"><value>{0} records</value></data>
+  <data name="Records_FieldTotals" xml:space="preserve"><value>Totals by field</value></data>
   <data name="Records_Module" xml:space="preserve"><value>Item</value></data>
   <data name="Records_None" xml:space="preserve"><value>No records in this period.</value></data>
+  <data name="Records_OpenItem" xml:space="preserve"><value>Open this item's records</value></data>
+  <data name="Records_RecordsCol" xml:space="preserve"><value>Records</value></data>
   <data name="Records_Subtitle" xml:space="preserve"><value>Browse and export entries by item and date.</value></data>
   <data name="Records_Title" xml:space="preserve"><value>Records</value></data>
   <data name="Refresh" xml:space="preserve"><value>Refresh</value></data>
@@ -249,6 +280,7 @@
   <data name="Users_Add" xml:space="preserve"><value>Add user</value></data>
   <data name="Users_AdminAll" xml:space="preserve"><value>Administrators have access to every item.</value></data>
   <data name="Users_AllModules" xml:space="preserve"><value>All items</value></data>
+  <data name="Users_AllPermissions" xml:space="preserve"><value>Everything (admin)</value></data>
   <data name="Users_CanPrint" xml:space="preserve"><value>Can print the letter</value></data>
   <data name="Users_ClearAll" xml:space="preserve"><value>Clear all</value></data>
   <data name="Users_Created" xml:space="preserve"><value>User created.</value></data>
@@ -260,6 +292,9 @@
   <data name="Users_Inactive" xml:space="preserve"><value>Inactive</value></data>
   <data name="Users_Letter" xml:space="preserve"><value>Letter</value></data>
   <data name="Users_List" xml:space="preserve"><value>All users</value></data>
+  <data name="Users_Login" xml:space="preserve"><value>Email / mobile</value></data>
+  <data name="Users_Mobile" xml:space="preserve"><value>Mobile number</value></data>
+  <data name="Users_MobileHint" xml:space="preserve"><value>Optional — can be used to sign in instead of the email</value></data>
   <data name="Users_Modules" xml:space="preserve"><value>Items</value></data>
   <data name="Users_ModulesHint" xml:space="preserve"><value>Items this user may enter data for.</value></data>
   <data name="Users_NewPasswordOptional" xml:space="preserve"><value>New password (leave blank to keep)</value></data>
@@ -268,6 +303,7 @@
   <data name="Users_Password" xml:space="preserve"><value>Password</value></data>
   <data name="Users_PasswordHint" xml:space="preserve"><value>At least 6 characters</value></data>
   <data name="Users_PasswordRequired" xml:space="preserve"><value>A password is required for a new user.</value></data>
+  <data name="Users_Permissions" xml:space="preserve"><value>Permissions</value></data>
   <data name="Users_Role" xml:space="preserve"><value>Role</value></data>
   <data name="Users_SelectAll" xml:space="preserve"><value>Select all</value></data>
   <data name="Users_SomeModules" xml:space="preserve"><value>{0} of {1} items</value></data>

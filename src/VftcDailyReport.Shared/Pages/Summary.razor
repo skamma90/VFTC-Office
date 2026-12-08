@@ -5,7 +5,7 @@
 
 <PageTitle>@T["Nav_Summary"] · @T["OfficeName"]</PageTitle>
 
-@if (!IsAdmin)
+@if (!Can(Perm.ReportsSummary))
 {
     <NotAllowed />
 }
@@ -19,8 +19,11 @@ else
             <BsDateField @bind-Value="_to" Label="@T["To"]" Min="_from" Max="OfficeDates.Today" Class="filter-date" />
             <MudButton Variant="Variant.Filled" Color="Color.Tertiary" OnClick="LoadAsync" Disabled="_loading"
                        StartIcon="@Icons.Material.Filled.Search">@T["View"]</MudButton>
-            <MudButton Variant="Variant.Outlined" Color="Color.Success" OnClick="DownloadAsync" Disabled="_loading"
-                       StartIcon="@Icons.Material.Filled.FileDownload">@T["DownloadExcel"]</MudButton>
+            @if (Can(Perm.RecordsExport))
+            {
+                <MudButton Variant="Variant.Outlined" Color="Color.Success" OnClick="DownloadAsync" Disabled="_loading"
+                           StartIcon="@Icons.Material.Filled.FileDownload">@T["DownloadExcel"]</MudButton>
+            }
             <MudTooltip Text="@T["Summary_WithPreviousHint"]">
                 <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="DownloadWithPreviousAsync" Disabled="_prevBusy"
                            StartIcon="@Icons.Material.Filled.Difference">@T["Summary_WithPrevious"]</MudButton>
@@ -47,7 +50,7 @@ else
 
     private string Title => $"{Tapasil.OfficeName}, {OfficeDates.RangeLabel(_shownFrom, _shownTo)}";
 
-    protected override Task OnInitializedAsync() => IsAdmin ? LoadAsync() : Task.CompletedTask;
+    protected override Task OnInitializedAsync() => Can(Perm.ReportsSummary) ? LoadAsync() : Task.CompletedTask;
 
     protected override Task OnSetupChangedAsync()
     {
