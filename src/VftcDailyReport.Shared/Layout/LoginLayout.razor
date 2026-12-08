@@ -1,0 +1,11 @@
+@inherits LayoutComponentBase
+@inject UiState Ui
+
+<MudThemeProvider Theme="AppTheme.Theme" IsDarkMode="Ui.DarkMode" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<div class="login-backdrop">
+    @Body
+</div>

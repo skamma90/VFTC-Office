@@ -1,0 +1,34 @@
+﻿<!DOCTYPE html>
+<html lang="ne">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="सवारी परीक्षण कार्यालय, टेकु — दैनिक प्रगति विवरण प्रणाली" />
+    <base href="/" />
+    <ResourcePreloader />
+    <link rel="icon" type="image/png" href="@Assets["_content/VftcDailyReport.Shared/img/emblem.png"]" />
+    <link rel="stylesheet" href="@Assets["_content/MudBlazor/MudBlazor.min.css"]" />
+    <link rel="stylesheet" href="@Assets["_content/NepaliTools.Blazor/css/ndp.css"]" />
+    <link rel="stylesheet" href="@Assets["_content/VftcDailyReport.Shared/css/app.css"]" />
+    <ImportMap />
+    <HeadOutlet @rendermode="RenderMode" />
+</head>
+
+<body>
+    <AppRouter @rendermode="RenderMode" />
+    <ReconnectModal />
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+    <script src="@Assets["_content/MudBlazor/MudBlazor.min.js"]"></script>
+    <script src="@Assets["_content/NepaliTools.Blazor/js/ndp.js"]"></script>
+</body>
+
+</html>
+
+@code {
+    /// <summary>
+    /// The whole app runs interactively on the server over SignalR. No prerendering: every page needs the signed-in
+    /// user first, so rendering twice would only double the database work.
+    /// </summary>
+    private static readonly IComponentRenderMode RenderMode = new InteractiveServerRenderMode(prerender: false);
+}

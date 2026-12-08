@@ -1,0 +1,98 @@
+@page "/login"
+@layout LoginLayout
+@inherits AppPageBase
+
+<PageTitle>@T["Login_Title"] · @T["OfficeName"]</PageTitle>
+
+<div class="login-card">
+    <div class="login-lang">
+        <MudButton Size="Size.Small" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Translate"
+                   OnClick="() => Language.SetAsync(!Language.IsNepali)" Class="login-lang-btn">
+            @(Language.IsNepali ? "English" : "नेपाली")
+        </MudButton>
+    </div>
+    <img class="login-emblem" src="_content/VftcDailyReport.Shared/img/emblem.png" alt="@T["EmblemAlt"]" />
+    <h1 class="login-title">@T["OfficeName"]</h1>
+    <p class="login-sub">@T["Login_Subtitle"]</p>
+
+    <EditForm Model="_model" OnValidSubmit="SubmitAsync" FormName="login">
+        <MudStack Spacing="3">
+            <MudTextField @bind-Value="_model.Email" Label="@T["Login_Email"]" Variant="Variant.Outlined"
+                          InputType="InputType.Email" Placeholder="user@vftc.gov.np" Required="true"
+                          RequiredError="@T["Login_EmailRequired"]" AutoFocus="true"
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Email" Class="login-field" />
+            <MudTextField @bind-Value="_model.Password" Label="@T["Login_Password"]" Variant="Variant.Outlined"
+                          InputType="@(_showPassword ? InputType.Text : InputType.Password)" Required="true"
+                          RequiredError="@T["Login_PasswordRequired"]"
+                          Adornment="Adornment.End"
+                          AdornmentIcon="@(_showPassword ? Icons.Material.Filled.VisibilityOff : Icons.Material.Filled.Visibility)"
+                          OnAdornmentClick="() => _showPassword = !_showPassword" Class="login-field" />
+
+            @if (_error is not null)
+            {
+                <MudAlert Severity="Severity.Error" Dense="true" Variant="Variant.Filled">@_error</MudAlert>
+            }
+
+            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large"
+                       Disabled="_busy" FullWidth="true" Class="login-submit">
+                @if (_busy)
+                {
+                    <MudProgressCircular Size="Size.Small" Indeterminate="true" Class="mr-2" />
+                    @T["Login_Checking"]
+                }
+                else
+                {
+                    @T["Login_Submit"]
+                }
+            </MudButton>
+        </MudStack>
+    </EditForm>
+
+    <p class="login-foot">@T["Login_Footer"]</p>
+</div>
+
+@code {
+    [SupplyParameterFromQuery] public string? ReturnUrl { get; set; }
+
+    private readonly LoginModel _model = new();
+    private string? _error;
+    private bool _busy, _showPassword;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Language.InitializeAsync();
+        await Session.InitializeAsync();
+        if (Session.CurrentUser is not null) Nav.NavigateTo(SafeReturn(), replace: true);
+    }
+
+    private async Task SubmitAsync()
+    {
+        _busy = true;
+        _error = null;
+        try
+        {
+            var errorKey = await Session.LoginAsync(_model.Email.Trim(), _model.Password, SafeReturn());
+            if (errorKey is not null) _error = T[errorKey];
+        }
+        catch (Exception ex)
+        {
+            _error = T.Describe(ex);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    /// <summary>Only paths inside the app, never another site.</summary>
+    private string SafeReturn() =>
+        string.IsNullOrWhiteSpace(ReturnUrl) || ReturnUrl.Contains("://") || ReturnUrl.StartsWith("//") || ReturnUrl.StartsWith("login")
+            ? ""
+            : ReturnUrl.TrimStart('/');
+
+    private sealed class LoginModel
+    {
+        public string Email { get; set; } = "";
+        public string Password { get; set; } = "";
+    }
+}

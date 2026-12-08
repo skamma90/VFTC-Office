@@ -1,0 +1,104 @@
+@page "/reports/summary"
+@inherits AppPageBase
+@inject IEntryService Entries
+@inject IFileHost Files
+
+<PageTitle>@T["Nav_Summary"] · @T["OfficeName"]</PageTitle>
+
+@if (!IsAdmin)
+{
+    <NotAllowed />
+}
+else
+{
+    <PageHeader Title="@T["Summary_Title"]" Subtitle="@T["Summary_Subtitle"]" Icon="@Icons.Material.Filled.TableView" Color="#047857" />
+
+    <MudPaper Class="pa-4 panel mb-3" Elevation="0">
+        <div class="filter-bar">
+            <BsDateField @bind-Value="_from" Label="@T["From"]" Max="_to" Class="filter-date" />
+            <BsDateField @bind-Value="_to" Label="@T["To"]" Min="_from" Max="OfficeDates.Today" Class="filter-date" />
+            <MudButton Variant="Variant.Filled" Color="Color.Tertiary" OnClick="LoadAsync" Disabled="_loading"
+                       StartIcon="@Icons.Material.Filled.Search">@T["View"]</MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Success" OnClick="DownloadAsync" Disabled="_loading"
+                       StartIcon="@Icons.Material.Filled.FileDownload">@T["DownloadExcel"]</MudButton>
+            <MudTooltip Text="@T["Summary_WithPreviousHint"]">
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="DownloadWithPreviousAsync" Disabled="_prevBusy"
+                           StartIcon="@Icons.Material.Filled.Difference">@T["Summary_WithPrevious"]</MudButton>
+            </MudTooltip>
+        </div>
+    </MudPaper>
+
+    @if (_loading)
+    {
+        <MudProgressLinear Indeterminate="true" Color="Color.Tertiary" Class="mb-2" />
+    }
+
+    <MudPaper Class="pa-4 panel" Elevation="0">
+        <TapasilTable Rows="_rows" Title="@Title" />
+    </MudPaper>
+}
+
+@code {
+    private DateOnly? _from = OfficeDates.Today, _to = OfficeDates.Today;
+    private DateOnly _shownFrom = OfficeDates.Today, _shownTo = OfficeDates.Today;
+    private TotalsSummary _totals = new();
+    private List<TapasilRow> _rows = [];
+    private bool _loading, _prevBusy;
+
+    private string Title => $"{Tapasil.OfficeName}, {OfficeDates.RangeLabel(_shownFrom, _shownTo)}";
+
+    protected override Task OnInitializedAsync() => IsAdmin ? LoadAsync() : Task.CompletedTask;
+
+    protected override Task OnSetupChangedAsync()
+    {
+        _rows = Tapasil.Build(_totals, Catalog.TapasilLines);
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private async Task LoadAsync()
+    {
+        if (_from is not { } from || _to is not { } to) return;
+        if (from > to) (from, to) = (to, from);
+        _loading = true;
+        if (await RunAsync(async () =>
+            {
+                _totals = await Entries.GetTotalsAsync(from, to);
+                _rows = Tapasil.Build(_totals, Catalog.TapasilLines);
+            }))
+        {
+            (_shownFrom, _shownTo) = (from, to);
+        }
+        _loading = false;
+    }
+
+    private Task DownloadAsync() => RunAsync(async () =>
+    {
+        var bytes = TapasilExcel.Build([new TapasilExcel.Block(Title, _rows)]);
+        await Files.SaveAsync($"all-modules-{_shownFrom:yyyy-MM-dd}-to-{_shownTo:yyyy-MM-dd}.xlsx", bytes, ContentTypes.Xlsx);
+    });
+
+    /// <summary>
+    /// The last day before today that has any record (not simply yesterday — weekends and holidays have none) on top,
+    /// four blank rows, then today, in one sheet.
+    /// </summary>
+    private async Task DownloadWithPreviousAsync()
+    {
+        _prevBusy = true;
+        await RunAsync(async () =>
+        {
+            var today = OfficeDates.Today;
+            var previous = await Entries.GetLastEntryDateAsync(today) ?? throw new AppException("Summary_NoPrevious");
+            var prevTask = Entries.GetTotalsAsync(previous, previous);
+            var todayTask = Entries.GetTotalsAsync(today, today);
+            var bytes = TapasilExcel.Build(
+            [
+                new($"{Tapasil.OfficeName}, मिति {OfficeDates.Bs(previous)} (अघिल्लो प्रविष्टि मिति)", Tapasil.Build(await prevTask, Catalog.TapasilLines)),
+                new($"{Tapasil.OfficeName}, मिति {OfficeDates.Bs(today)} (आजको दिन)", Tapasil.Build(await todayTask, Catalog.TapasilLines)),
+            ]);
+            var name = $"कार्यालयको दैनिक विवरण-{OfficeDates.Bs(previous, "yyyy-MM-dd")}_{OfficeDates.Bs(today, "yyyy-MM-dd")}.xlsx";
+            await Files.SaveAsync(name, bytes, ContentTypes.Xlsx);
+        });
+        _prevBusy = false;
+    }
+}

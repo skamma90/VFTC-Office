@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/NepaliTools/">
+    <Project Path="NepaliTools/NepaliTools.Blazor/NepaliTools.Blazor.csproj" />
+    <Project Path="NepaliTools/NepaliTools.Dates/NepaliTools.Dates.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/VftcDailyReport.Data/VftcDailyReport.Data.csproj" />
+    <Project Path="src/VftcDailyReport.Shared/VftcDailyReport.Shared.csproj" />
+    <Project Path="src/VftcDailyReport.Web/VftcDailyReport.Web.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/VftcDailyReport.MongoMigrator/VftcDailyReport.MongoMigrator.csproj" />
+  </Folder>
+</Solution>

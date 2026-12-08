@@ -1,0 +1,154 @@
+@page "/"
+@inherits AppPageBase
+@inject IEntryService Entries
+@inject IRecordEvents Events
+
+<PageTitle>@T["Nav_Dashboard"] · @T["OfficeName"]</PageTitle>
+
+<PageHeader Title="@T["Dashboard_Greeting", CurrentUser?.FullName]" Icon="@Icons.Material.Filled.SpaceDashboard"
+            Subtitle="@T["Dashboard_Subtitle", T.DateLong(_today)]">
+    <Actions>
+        <MudChip T="string" Color="@(_live ? Color.Success : Color.Default)" Variant="Variant.Outlined" Size="Size.Small"
+                 Icon="@Icons.Material.Filled.Sensors">@T["Dashboard_Live"]</MudChip>
+        <MudIconButton Icon="@Icons.Material.Filled.Refresh" OnClick="LoadAsync" title="@T["Refresh"]" Disabled="_loading" />
+    </Actions>
+</PageHeader>
+
+@if (_loading && _totals is null)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="mb-4" />
+}
+
+@if (_totals is not null)
+{
+    <div class="kpi-grid">
+        @foreach (var m in Items.All)
+        {
+            <KpiCard Module="m" Totals="_totals[m.Key]" />
+        }
+    </div>
+
+    <MudGrid Spacing="3" Class="mt-2">
+        <MudItem xs="12" md="5">
+            <MudPaper Class="pa-4 panel" Elevation="0">
+                <div class="panel-title">
+                    <MudIcon Icon="@Icons.Material.Filled.PendingActions" Color="Color.Warning" />
+                    <span>@T["Dashboard_Pending"]</span>
+                </div>
+                @if (_pending.Count == 0)
+                {
+                    <MudAlert Severity="Severity.Success" Dense="true">@T["Dashboard_AllDone"]</MudAlert>
+                }
+                else
+                {
+                    <MudText Typo="Typo.caption" Class="mb-2 d-block">@T["Dashboard_PendingHint"]</MudText>
+                    <div class="chip-wrap">
+                        @foreach (var m in _pending)
+                        {
+                            <MudChip T="string" Href="@m.EntryUrl" Icon="@m.IconSvg" Variant="Variant.Outlined"
+                                     Style="@($"color:{m.Color};border-color:{m.Color}66")">@T.ModuleShort(m)</MudChip>
+                        }
+                    </div>
+                }
+            </MudPaper>
+
+            <MudPaper Class="pa-4 panel mt-3" Elevation="0">
+                <div class="panel-title">
+                    <MudIcon Icon="@Icons.Material.Filled.Bolt" Color="Color.Primary" />
+                    <span>@T["Dashboard_Shortcuts"]</span>
+                </div>
+                <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="2">
+                    @if (CurrentUser?.MayPrintLetter == true)
+                    {
+                        <MudButton Href="letter" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Description">@T["Nav_Letter"]</MudButton>
+                    }
+                    <MudButton Href="records" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.ManageSearch">@T["Nav_Records"]</MudButton>
+                    @if (IsAdmin)
+                    {
+                        <MudButton Href="reports/summary" Variant="Variant.Outlined" Color="Color.Tertiary" StartIcon="@Icons.Material.Filled.TableView">@T["Nav_Summary"]</MudButton>
+                    }
+                </MudStack>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" md="7">
+            <MudPaper Class="pa-4 panel" Elevation="0">
+                <div class="panel-title">
+                    <MudIcon Icon="@Icons.Material.Filled.History" Color="Color.Primary" />
+                    <span>@T["Dashboard_Activity"]</span>
+                </div>
+                @if (_recent.Count == 0)
+                {
+                    <MudText Typo="Typo.body2" Class="muted">@T["Dashboard_NoActivity"]</MudText>
+                }
+                else
+                {
+                    <ul class="activity">
+                        @foreach (var e in _recent)
+                        {
+                            var m = Items.Find(e.Module);
+                            if (m is null) continue;
+                            <li>
+                                <span class="activity-dot" style="background:@m.Color"></span>
+                                <div class="activity-body">
+                                    <div>
+                                        <b>@e.CreatedByName</b> · <a href="@m.EntryUrl">@T.ModuleShort(m)</a>
+                                        @foreach (var f in m.Fields.Where(f => e.Get(f.Key) != 0))
+                                        {
+                                            <span class="activity-val">@T.ColumnLabel(m, f) @T.Num(e.Get(f.Key))</span>
+                                        }
+                                    </div>
+                                    <div class="activity-meta">
+                                        @T.Date(e.EntryDate) · @OfficeDates.Time(e.UpdatedAtUtc ?? e.CreatedAtUtc)
+                                        @if (e.UpdatedByName is not null)
+                                        {
+                                            <span> · @T["Edited_By", e.UpdatedByName]</span>
+                                        }
+                                    </div>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}
+
+@code {
+    private DateOnly _today = OfficeDates.Today;
+    private TotalsSummary? _totals;
+    private List<ModuleDefinition> _pending = [];
+    private IReadOnlyList<EntryDto> _recent = [];
+    private bool _loading, _live;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Events.Changed += OnRecordChanged;
+        _live = true;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _today = OfficeDates.Today;
+        await RunAsync(async () =>
+        {
+            var totalsTask = Entries.GetTotalsAsync(_today, _today);
+            var recentTask = Entries.GetRecentAsync(12);
+            _totals = await totalsTask;
+            _recent = await recentTask;
+            _pending = Items.For(CurrentUser).Where(m => _totals[m.Key].Records == 0).ToList();
+        });
+        _loading = false;
+    }
+
+    private void OnRecordChanged(RecordChange change) => InvokeAsync(async () =>
+    {
+        await LoadAsync();
+        StateHasChanged();
+    });
+
+    protected override void OnDispose() => Events.Changed -= OnRecordChanged;
+}

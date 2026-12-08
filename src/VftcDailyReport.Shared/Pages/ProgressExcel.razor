@@ -1,0 +1,250 @@
+@page "/admin/progress-excel"
+@inherits AppPageBase
+@inject IEntryService Entries
+@inject IFileHost Files
+
+<PageTitle>@T["Nav_ProgressExcel"] · @T["OfficeName"]</PageTitle>
+
+@if (!IsAdmin)
+{
+    <NotAllowed />
+}
+else
+{
+    <PageHeader Title="@T["Progress_Title"]" Subtitle="@T["Progress_Subtitle"]" Icon="@Icons.Material.Filled.SyncAlt" Color="#b45309" />
+
+    <MudGrid Spacing="3">
+        @* ── Database → Excel ── *@
+        <MudItem xs="12" lg="6">
+            <MudPaper Class="pa-4 panel h-100" Elevation="0">
+                <div class="panel-title">
+                    <MudIcon Icon="@Icons.Material.Filled.Upload" Color="Color.Warning" />
+                    <span>@T["Progress_ToExcel"]</span>
+                </div>
+                <MudText Typo="Typo.body2" Class="mb-3">@T["Progress_ToExcelHint"]</MudText>
+                <MudButton Variant="Variant.Outlined" Color="Color.Warning" OnClick="CheckMissingAsync" Disabled="_checking"
+                           StartIcon="@Icons.Material.Filled.FactCheck">
+                    @(_checking ? T["Working"] : T["Progress_PickAndCheck"])
+                </MudButton>
+
+                @if (_target is not null && _missing is not null)
+                {
+                    <MudDivider Class="my-3" />
+                    <MudText Typo="Typo.caption" Class="d-block mb-2">@T["Progress_File", _target.Name]</MudText>
+                    @if (_missing.Count == 0)
+                    {
+                        <MudAlert Severity="Severity.Success" Dense="true">@T["Progress_NothingMissing"]</MudAlert>
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.subtitle2" Class="mb-2">@T["Progress_MissingCount", T.Num(_missing.Count)]</MudText>
+                        <div class="chip-wrap mb-3">
+                            @foreach (var d in _missing)
+                            {
+                                <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Outlined">@T.Date(d)</MudChip>
+                            }
+                        </div>
+                        <MudButton Variant="Variant.Filled" Color="Color.Warning" OnClick="AppendAsync" Disabled="_appending"
+                                   StartIcon="@Icons.Material.Filled.PlaylistAdd">
+                            @(_appending ? T["Working"] : _target.CanWriteBack ? T["Progress_AppendSave"] : T["Progress_AppendDownload"])
+                        </MudButton>
+                        <MudText Typo="Typo.caption" Class="d-block mt-2 muted">
+                            @T["Progress_AppendNote"]
+                            @(_target.CanWriteBack ? T["Progress_WritesBack"] : T["Progress_DownloadsCopy"])
+                        </MudText>
+                    }
+                }
+            </MudPaper>
+        </MudItem>
+
+        @* ── Excel → Database ── *@
+        <MudItem xs="12" lg="6">
+            <MudPaper Class="pa-4 panel h-100" Elevation="0">
+                <div class="panel-title">
+                    <MudIcon Icon="@Icons.Material.Filled.Download" Color="Color.Secondary" />
+                    <span>@T["Progress_ToDatabase"]</span>
+                </div>
+                <MudText Typo="Typo.body2" Class="mb-3">@T["Progress_ToDatabaseHint"]</MudText>
+                <MudButton Variant="Variant.Outlined" Color="Color.Secondary" OnClick="PickImportAsync" Disabled="_loadingImport || _importingAll"
+                           StartIcon="@Icons.Material.Filled.FileOpen">
+                    @(_loadingImport ? T["Working"] : T["Progress_PickExcel"])
+                </MudButton>
+
+                @if (_candidates is not null)
+                {
+                    <MudDivider Class="my-3" />
+                    @if (_candidates.Count == 0)
+                    {
+                        <MudAlert Severity="Severity.Success" Dense="true">@T["Progress_NothingToImport"]</MudAlert>
+                    }
+                    else
+                    {
+                        <div class="d-flex align-center flex-wrap gap-2 mb-2">
+                            <MudText Typo="Typo.subtitle2">@T["Progress_CandidateCount", T.Num(_candidates.Count)]</MudText>
+                            <MudSpacer />
+                            <MudButton Variant="Variant.Filled" Color="Color.Secondary" Size="Size.Small" OnClick="ImportAllAsync"
+                                       Disabled="_importing is not null || _importingAll" StartIcon="@Icons.Material.Filled.DoneAll">
+                                @T["Progress_ImportAll", T.Num(_candidates.Count)]
+                            </MudButton>
+                        </div>
+                        <div class="chip-wrap">
+                            @foreach (var c in _candidates)
+                            {
+                                <MudChip T="string" Size="Size.Small" Color="Color.Secondary" Variant="Variant.Outlined"
+                                         OnClick="() => ImportOneAsync(c)" Disabled="_importing is not null || _importingAll"
+                                         Icon="@(_importing == c.Date ? Icons.Material.Filled.HourglassTop : Icons.Material.Filled.Add)">
+                                    @T.Date(c.Date)
+                                </MudChip>
+                            }
+                        </div>
+                        <MudText Typo="Typo.caption" Class="d-block mt-2 muted">@T["Progress_ImportHint"]</MudText>
+                    }
+                }
+                @if (_importReport.Count > 0)
+                {
+                    <MudAlert Severity="Severity.Warning" Dense="true" Class="mt-3">
+                        @foreach (var line in _importReport)
+                        {
+                            <div>@line</div>
+                        }
+                    </MudAlert>
+                }
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}
+
+@code {
+    private sealed record Candidate(DateOnly Date, object?[] Cells);
+
+    // Database → Excel
+    private PickedFile? _target;
+    private List<DateOnly>? _missing;
+    private bool _checking, _appending;
+
+    // Excel → Database
+    private List<Candidate>? _candidates;
+    private DateOnly? _importing;
+    private bool _loadingImport, _importingAll;
+    private List<string> _importReport = [];
+
+    private async Task CheckMissingAsync()
+    {
+        _checking = true;
+        await RunAsync(async () =>
+        {
+            var file = await Files.PickExcelAsync(wantWriteBack: true);
+            if (file is null) return;
+            var sheet = ProgressRecordsWorkbook.Read(file.Content);
+            var withData = await Entries.GetDatesWithDataAsync(OfficeDates.Today);
+            _target = file;
+            _missing = withData.Where(d => !sheet.Dates.Contains(d)).Order().ToList();
+        });
+        _checking = false;
+    }
+
+    private async Task AppendAsync()
+    {
+        if (_target is null || _missing is not { Count: > 0 }) return;
+        _appending = true;
+        await RunAsync(async () =>
+        {
+            var totals = await Task.WhenAll(_missing.Select(d => Entries.GetTotalsAsync(d, d)));
+            var updated = ProgressRecordsWorkbook.AppendRows(_target.Content, _missing.Zip(totals).ToList());
+            var count = _missing.Count;
+
+            if (_target.CanWriteBack && await Files.WriteBackAsync(_target, updated))
+            {
+                Success(T["Progress_Appended", T.Num(count)]);
+            }
+            else
+            {
+                var isXlsm = _target.Name.EndsWith(".xlsm", StringComparison.OrdinalIgnoreCase);
+                var name = Path.GetFileNameWithoutExtension(_target.Name) + " (updated)" + (isXlsm ? ".xlsm" : ".xlsx");
+                await Files.SaveAsync(name, updated, isXlsm ? ContentTypes.Xlsm : ContentTypes.Xlsx);
+                Success(T["Progress_AppendedDownloaded", T.Num(count)]);
+            }
+            // A second append continues from the file as it is now.
+            _target.Content = updated;
+            _missing = [];
+        });
+        _appending = false;
+    }
+
+    private async Task PickImportAsync()
+    {
+        _loadingImport = true;
+        _importReport = [];
+        await RunAsync(async () =>
+        {
+            var file = await Files.PickExcelAsync(wantWriteBack: false);
+            if (file is null) return;
+            var sheet = ProgressRecordsWorkbook.Read(file.Content);
+            var inDatabase = (await Entries.GetDatesWithDataAsync(OfficeDates.Today.AddDays(1))).ToHashSet();
+            _candidates = sheet.Rows
+                .Where(r => r.Date is { } d && d <= OfficeDates.Today && !inDatabase.Contains(d) && ProgressRecordsWorkbook.HasData(r.Cells))
+                .GroupBy(r => r.Date!.Value).Select(g => new Candidate(g.Key, g.First().Cells))
+                .OrderByDescending(c => c.Date)
+                .ToList();
+        });
+        _loadingImport = false;
+    }
+
+    /// <summary>
+    /// Imports one day. Checks the database again just before writing — the list is only as fresh as when the file
+    /// was picked — and refuses a day that already has records.
+    /// </summary>
+    private async Task ImportCoreAsync(Candidate c)
+    {
+        var existing = await Entries.GetTotalsAsync(c.Date, c.Date);
+        if (existing.HasAnyRecord) throw new AppException("Progress_AlreadyHasData", c.Date);
+        // The Excel has fixed columns for the office's original items; an item that was since removed or made
+        // inactive is skipped.
+        var perModule = ProgressRecordsWorkbook.ToModuleValues(c.Cells)
+            .Where(p => Items.Find(p.Key) is { IsActive: true })
+            .ToDictionary(p => p.Key, p => p.Value);
+        if (perModule.Count == 0) throw new AppException("Progress_NoValues", c.Date);
+        foreach (var (module, values) in perModule)
+        {
+            await Entries.CreateAsync(new EntryInput { Module = module, Values = values, EntryDate = c.Date });
+        }
+    }
+
+    private async Task ImportOneAsync(Candidate c)
+    {
+        _importing = c.Date;
+        if (await RunAsync(() => ImportCoreAsync(c), T["Progress_Imported", T.Date(c.Date)]))
+        {
+            _candidates?.Remove(c);
+        }
+        _importing = null;
+    }
+
+    /// <summary>One day after another (each checks the database first), so nothing is imported twice.</summary>
+    private async Task ImportAllAsync()
+    {
+        if (_candidates is not { Count: > 0 }) return;
+        _importingAll = true;
+        _importReport = [];
+        var done = 0;
+        foreach (var c in _candidates.ToList())
+        {
+            _importing = c.Date;
+            StateHasChanged();
+            try
+            {
+                await ImportCoreAsync(c);
+                _candidates.Remove(c);
+                done++;
+            }
+            catch (Exception ex)
+            {
+                _importReport.Add($"{T.Date(c.Date)}: {T.Describe(ex)}");
+            }
+        }
+        _importing = null;
+        _importingAll = false;
+        if (done > 0) Success(T["Progress_ImportedMany", T.Num(done)]);
+        if (_importReport.Count > 0) Error(T["Progress_ImportFailed", T.Num(_importReport.Count)]);
+    }
+}

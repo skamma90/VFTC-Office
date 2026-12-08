@@ -1,0 +1,31 @@
+<script type="module" src="@Assets["Components/Layout/ReconnectModal.razor.js"]"></script>
+
+<dialog id="components-reconnect-modal" data-nosnippet>
+    <div class="components-reconnect-container">
+        <div class="components-rejoining-animation" aria-hidden="true">
+            <div></div>
+            <div></div>
+        </div>
+        <p class="components-reconnect-first-attempt-visible">
+            सर्भरसँग पुनः जोडिँदैछ… · Rejoining the server…
+        </p>
+        <p class="components-reconnect-repeated-attempt-visible">
+            जोडिन सकिएन — <span id="components-seconds-to-next-attempt"></span> सेकेन्डमा फेरि प्रयास हुँदैछ · Retrying shortly.
+        </p>
+        <p class="components-reconnect-failed-visible">
+            सर्भरसँग जोडिन सकिएन।<br />फेरि प्रयास गर्नुहोस् वा पेज रिलोड गर्नुहोस्। · Please retry or reload.
+        </p>
+        <button id="components-reconnect-button" class="components-reconnect-failed-visible">
+            फेरि प्रयास (Retry)
+        </button>
+        <p class="components-pause-visible">
+            सर्भरले सत्र रोकेको छ। · The session was paused.
+        </p>
+        <p class="components-resume-failed-visible">
+            सत्र सुचारु हुन सकेन।<br />पेज रिलोड गर्नुहोस्। · Please reload the page.
+        </p>
+        <button id="components-resume-button" class="components-pause-visible components-resume-failed-visible">
+            सुचारु गर्नुहोस् (Resume)
+        </button>
+    </div>
+</dialog>

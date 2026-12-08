@@ -1,0 +1,51 @@
+@* The तपसिल table (always in Nepali — it is the official format). Optionally the line names can be edited. *@
+
+<table class="tapasil">
+    <thead>
+        <tr>
+            <th rowspan="2" class="sn">सि.नं.</th>
+            <th rowspan="2">क्रियाकलाप/विवरण (संख्या)</th>
+            <th colspan="3">@(TitleContent is null ? Title : null)@TitleContent</th>
+        </tr>
+        <tr>
+            <th class="num">नयाँ</th>
+            <th class="num">नवीकरण</th>
+            <th class="num">जम्मा</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var row in Rows)
+        {
+            <tr>
+                <td class="sn">@row.Sn</td>
+                <td>
+                    @if (EditableNames)
+                    {
+                        <input class="inline-edit" @bind="row.Name" />
+                    }
+                    else
+                    {
+                        @row.Name
+                    }
+                </td>
+                <td class="num">@OfficeDates.Np(row.Naya)</td>
+                <td class="num">@OfficeDates.Np(row.Nabikaran)</td>
+                <td class="num strong">@OfficeDates.Np(row.Total)</td>
+            </tr>
+        }
+        <tr class="total">
+            <td></td>
+            <td>जम्मा</td>
+            <td class="num">@OfficeDates.Np(Rows.Sum(r => r.Naya))</td>
+            <td class="num">@OfficeDates.Np(Rows.Sum(r => r.Nabikaran))</td>
+            <td class="num grand">@OfficeDates.Np(Rows.Sum(r => r.Total))</td>
+        </tr>
+    </tbody>
+</table>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<TapasilRow> Rows { get; set; } = [];
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public RenderFragment? TitleContent { get; set; }
+    [Parameter] public bool EditableNames { get; set; }
+}

@@ -1,0 +1,222 @@
+@page "/admin/users"
+@inherits AppPageBase
+@inject IUserAdminService UserAdmin
+
+<PageTitle>@T["Nav_Users"] · @T["OfficeName"]</PageTitle>
+
+@if (!IsAdmin)
+{
+    <NotAllowed />
+}
+else
+{
+    <PageHeader Title="@T["Users_Title"]" Subtitle="@T["Users_Subtitle"]" Icon="@Icons.Material.Filled.People" Color="#047857" />
+
+    <MudGrid Spacing="3">
+        <MudItem xs="12" lg="4">
+            <MudPaper Class="@($"pa-4 panel {(_editingId is null ? "" : "panel-editing")}")" Elevation="0">
+                <div class="panel-title">
+                    <MudIcon Icon="@(_editingId is null ? Icons.Material.Filled.PersonAdd : Icons.Material.Filled.ManageAccounts)"
+                             Color="@(_editingId is null ? Color.Primary : Color.Warning)" />
+                    <span>@(_editingId is null ? T["Users_Add"] : T["Users_Edit"])</span>
+                </div>
+                <EditForm Model="_form" OnSubmit="SaveAsync">
+                    <MudStack Spacing="3">
+                        <MudTextField @bind-Value="_form.FullName" Label="@(T["Users_FullName"] + " *")" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                        <MudTextField @bind-Value="_form.Email" Label="@(T["Users_Email"] + " *")" Variant="Variant.Outlined" Margin="Margin.Dense" InputType="InputType.Email" />
+                        <MudTextField @bind-Value="_form.Designation" Label="@(T["Users_Designation"] + " *")" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                        <MudSelect T="UserRole" @bind-Value="_form.Role" Label="@T["Users_Role"]" Variant="Variant.Outlined" Dense="true">
+                            <MudSelectItem T="UserRole" Value="UserRole.User">@T["Role_User"]</MudSelectItem>
+                            <MudSelectItem T="UserRole" Value="UserRole.Admin">@T["Role_Admin"]</MudSelectItem>
+                        </MudSelect>
+
+                        @if (_form.Role == UserRole.User)
+                        {
+                            <div>
+                                <div class="d-flex align-center">
+                                    <MudText Typo="Typo.subtitle2">@T["Users_Modules"]</MudText>
+                                    <MudSpacer />
+                                    <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="ToggleAllModules">
+                                        @(HasAll(_form.AllowedModules) ? T["Users_ClearAll"] : T["Users_SelectAll"])
+                                    </MudButton>
+                                </div>
+                                <div class="module-checks">
+                                    @foreach (var m in Items.All)
+                                    {
+                                        var key = m.Key;
+                                        <MudCheckBox T="bool" Value="_form.AllowedModules.Contains(key)" ValueChanged="v => SetModule(key, v)"
+                                                     Label="@T.ModuleShort(m)" Dense="true" Size="Size.Small" />
+                                    }
+                                </div>
+                                <MudText Typo="Typo.caption" Class="muted">@T["Users_ModulesHint"]</MudText>
+                            </div>
+                            <MudSwitch T="bool" @bind-Value="_form.CanPrintLetter" Color="Color.Primary" Label="@T["Users_CanPrint"]" />
+                        }
+                        else
+                        {
+                            <MudAlert Severity="Severity.Info" Dense="true">@T["Users_AdminAll"]</MudAlert>
+                        }
+
+                        <MudSwitch T="bool" @bind-Value="_form.IsActive" Color="Color.Success" Label="@T["Users_Active"]" />
+
+                        <MudTextField @bind-Value="_form.Password" Label="@(_editingId is null ? T["Users_Password"] + " *" : T["Users_NewPasswordOptional"])"
+                                      Variant="Variant.Outlined" Margin="Margin.Dense" InputType="InputType.Password"
+                                      HelperText="@T["Users_PasswordHint"]" />
+
+                        <MudStack Row="true" Spacing="2">
+                            @if (_editingId is not null)
+                            {
+                                <MudButton Variant="Variant.Outlined" OnClick="Reset">@T["Cancel"]</MudButton>
+                            }
+                            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" FullWidth="true" Disabled="_saving"
+                                       Color="@(_editingId is null ? Color.Primary : Color.Warning)">
+                                @(_editingId is null ? T["Create"] : T["Update"])
+                            </MudButton>
+                        </MudStack>
+                    </MudStack>
+                </EditForm>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" lg="8">
+            <MudPaper Class="pa-4 panel" Elevation="0">
+                <div class="panel-title">
+                    <MudIcon Icon="@Icons.Material.Filled.Groups" Color="Color.Primary" />
+                    <span>@T["Users_List"]</span>
+                    <MudSpacer />
+                    <MudTextField @bind-Value="_search" Placeholder="@T["Search"]" Adornment="Adornment.Start" Immediate="true"
+                                  AdornmentIcon="@Icons.Material.Filled.Search" Variant="Variant.Outlined" Margin="Margin.Dense" Class="users-search" />
+                </div>
+                @if (_loading)
+                {
+                    <MudProgressLinear Indeterminate="true" Class="mb-2" />
+                }
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>@T["Users_FullName"]</th>
+                                <th>@T["Users_Email"]</th>
+                                <th>@T["Users_Role"]</th>
+                                <th>@T["Users_Modules"]</th>
+                                <th>@T["Users_Letter"]</th>
+                                <th>@T["Users_Status"]</th>
+                                <th class="actions"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var u in Filtered)
+                            {
+                                <tr class="@(_editingId == u.Id ? "row-editing" : u.IsActive ? null : "row-inactive")">
+                                    <td><b>@u.FullName</b><div class="muted small">@u.Designation</div></td>
+                                    <td>@u.Email</td>
+                                    <td>
+                                        <MudChip T="string" Size="Size.Small" Color="@(u.Role == UserRole.Admin ? Color.Primary : Color.Default)">
+                                            @(u.Role == UserRole.Admin ? T["Role_Admin"] : T["Role_User"])
+                                        </MudChip>
+                                    </td>
+                                    <td>@ModulesLabel(u)</td>
+                                    <td>@(u.Role == UserRole.Admin || u.CanPrintLetter ? T["Yes"] : T["No"])</td>
+                                    <td>
+                                        <span class="@(u.IsActive ? "status-on" : "status-off")">@(u.IsActive ? T["Users_ActiveShort"] : T["Users_Inactive"])</span>
+                                    </td>
+                                    <td class="actions">
+                                        <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" Color="Color.Warning"
+                                                       OnClick="() => Edit(u)" title="@T["Edit"]" />
+                                    </td>
+                                </tr>
+                            }
+                            @if (!_loading && !Filtered.Any())
+                            {
+                                <tr><td colspan="7" class="empty">@T["Users_None"]</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}
+
+@code {
+    private IReadOnlyList<UserDto> _users = [];
+    private UserEditModel _form = new();
+    private int? _editingId;
+    private string _search = "";
+    private bool _loading, _saving;
+
+    private IEnumerable<UserDto> Filtered => string.IsNullOrWhiteSpace(_search)
+        ? _users
+        : _users.Where(u => $"{u.FullName} {u.Email} {u.Designation}".Contains(_search.Trim(), StringComparison.OrdinalIgnoreCase));
+
+    protected override Task OnInitializedAsync() => IsAdmin ? LoadAsync() : Task.CompletedTask;
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        await RunAsync(async () => _users = await UserAdmin.GetUsersAsync());
+        _loading = false;
+    }
+
+    private string ModulesLabel(UserDto u) =>
+        u.Role == UserRole.Admin || HasAll(u.AllowedModules) ? T["Users_AllModules"]
+        : Granted(u.AllowedModules) == 0 ? T["Users_NoModules"]
+        : T["Users_SomeModules", T.Num(Granted(u.AllowedModules)), T.Num(Items.Keys.Count)];
+
+    // Counted against the active items only (a retired item's key may linger in a user's list).
+    private int Granted(List<string> keys) => Items.Keys.Count(k => keys.Contains(k, StringComparer.OrdinalIgnoreCase));
+    private bool HasAll(List<string> keys) => Items.Keys.Count > 0 && Granted(keys) == Items.Keys.Count;
+
+    private void SetModule(string key, bool on)
+    {
+        _form.AllowedModules.Remove(key);
+        if (on) _form.AllowedModules.Add(key);
+    }
+
+    private void ToggleAllModules() =>
+        _form.AllowedModules = HasAll(_form.AllowedModules) ? [] : [.. Items.Keys];
+
+    private void Edit(UserDto u)
+    {
+        _editingId = u.Id;
+        _form = new UserEditModel
+        {
+            FullName = u.FullName, Email = u.Email, Designation = u.Designation, Role = u.Role,
+            AllowedModules = [.. u.AllowedModules], CanPrintLetter = u.CanPrintLetter, IsActive = u.IsActive,
+        };
+    }
+
+    private void Reset()
+    {
+        _editingId = null;
+        _form = new UserEditModel { AllowedModules = [.. Items.Keys] };
+    }
+
+    private async Task SaveAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_form.FullName) || string.IsNullOrWhiteSpace(_form.Email) || string.IsNullOrWhiteSpace(_form.Designation))
+        {
+            Error(T["Users_FillRequired"]);
+            return;
+        }
+        if (_editingId is null && string.IsNullOrEmpty(_form.Password))
+        {
+            Error(T["Users_PasswordRequired"]);
+            return;
+        }
+
+        _saving = true;
+        var id = _editingId;
+        var ok = await RunAsync(async () =>
+        {
+            if (id is { } existing) await UserAdmin.UpdateAsync(existing, _form);
+            else await UserAdmin.CreateAsync(_form);
+        }, id is null ? T["Users_Created"] : T["Users_Updated"]);
+        _saving = false;
+        if (ok)
+        {
+            Reset();
+            await LoadAsync();
+        }
+    }
+}

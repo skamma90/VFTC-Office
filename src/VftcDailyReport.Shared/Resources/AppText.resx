@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Col_Date" xml:space="preserve"><value>Date</value></data>
+  <data name="Col_EnteredBy" xml:space="preserve"><value>Entered by</value></data>
+  <data name="Col_Time" xml:space="preserve"><value>Time</value></data>
+  <data name="Col_Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Create" xml:space="preserve"><value>Create</value></data>
+  <data name="Currency" xml:space="preserve"><value>Rs.</value></data>
+  <data name="DarkMode" xml:space="preserve"><value>Dark mode</value></data>
+  <data name="Dashboard_Activity" xml:space="preserve"><value>Recent activity</value></data>
+  <data name="Dashboard_AllDone" xml:space="preserve"><value>Every item has an entry today.</value></data>
+  <data name="Dashboard_Greeting" xml:space="preserve"><value>Welcome, {0}</value></data>
+  <data name="Dashboard_Live" xml:space="preserve"><value>Live</value></data>
+  <data name="Dashboard_NoActivity" xml:space="preserve"><value>No activity yet.</value></data>
+  <data name="Dashboard_Pending" xml:space="preserve"><value>Not entered yet today</value></data>
+  <data name="Dashboard_PendingHint" xml:space="preserve"><value>These items have no entry for today.</value></data>
+  <data name="Dashboard_Shortcuts" xml:space="preserve"><value>Shortcuts</value></data>
+  <data name="Dashboard_Subtitle" xml:space="preserve"><value>Today's progress · {0}</value></data>
+  <data name="Delete" xml:space="preserve"><value>Delete</value></data>
+  <data name="Delete_Confirm" xml:space="preserve"><value>Delete the record of {0} entered at {1}? This cannot be undone.</value></data>
+  <data name="Delete_Done" xml:space="preserve"><value>Record deleted.</value></data>
+  <data name="Delete_Title" xml:space="preserve"><value>Delete record?</value></data>
+  <data name="DownloadExcel" xml:space="preserve"><value>Download Excel</value></data>
+  <data name="Edit" xml:space="preserve"><value>Edit</value></data>
+  <data name="Edited_By" xml:space="preserve"><value>edited by {0}</value></data>
+  <data name="EmblemAlt" xml:space="preserve"><value>Emblem of Nepal</value></data>
+  <data name="Entry_AtLeastOne" xml:space="preserve"><value>Fill at least one field.</value></data>
+  <data name="Entry_DayRecords" xml:space="preserve"><value>Records of {0}</value></data>
+  <data name="Entry_Edit" xml:space="preserve"><value>Edit entry</value></data>
+  <data name="Entry_FillRequired" xml:space="preserve"><value>Fill in every field marked *.</value></data>
+  <data name="Entry_ForDay" xml:space="preserve"><value>For</value></data>
+  <data name="Entry_New" xml:space="preserve"><value>New entry</value></data>
+  <data name="Entry_NoRecords" xml:space="preserve"><value>No records for this day.</value></data>
+  <data name="Entry_OnlyToday" xml:space="preserve"><value>You can add and change only today's records.</value></data>
+  <data name="Entry_Saved" xml:space="preserve"><value>{0}: entry saved.</value></data>
+  <data name="Entry_TodayRecords" xml:space="preserve"><value>Today's records</value></data>
+  <data name="Entry_Updated" xml:space="preserve"><value>{0}: entry updated.</value></data>
+  <data name="Error_CannotLockSelf" xml:space="preserve"><value>You cannot deactivate yourself or remove your own administrator role.</value></data>
+  <data name="Error_CurrentPasswordWrong" xml:space="preserve"><value>The current password is wrong.</value></data>
+  <data name="Error_EmailInvalid" xml:space="preserve"><value>Enter a valid email.</value></data>
+  <data name="Error_EmailTaken" xml:space="preserve"><value>Another user already has this email.</value></data>
+  <data name="Error_ExcelBroken" xml:space="preserve"><value>The Excel file could not be read; it may be damaged.</value></data>
+  <data name="Error_FutureDate" xml:space="preserve"><value>Records cannot be entered for a future date.</value></data>
+  <data name="Error_Negative" xml:space="preserve"><value>Numbers cannot be negative.</value></data>
+  <data name="Error_Network" xml:space="preserve"><value>Could not reach the server. Check the connection.</value></data>
+  <data name="Error_NoAllDataSheet" xml:space="preserve"><value>The Excel has no "All Data" sheet.</value></data>
+  <data name="Error_NotExcel" xml:space="preserve"><value>This is not an Excel (.xlsx / .xlsm) file.</value></data>
+  <data name="Error_PasswordTooShort" xml:space="preserve"><value>The password must have at least 6 characters.</value></data>
+  <data name="Error_RecordNotFound" xml:space="preserve"><value>The record was not found. It may have been deleted.</value></data>
+  <data name="Error_SignedOut" xml:space="preserve"><value>Your session has ended. Please sign in again.</value></data>
+  <data name="Error_Timeout" xml:space="preserve"><value>The server took too long to answer. Try again.</value></data>
+  <data name="Error_Unexpected" xml:space="preserve"><value>Something went wrong. Try again.</value></data>
+  <data name="Error_UnknownModule" xml:space="preserve"><value>Unknown item: {0}</value></data>
+  <data name="Error_UserNotFound" xml:space="preserve"><value>User not found.</value></data>
+  <data name="Footer" xml:space="preserve"><value>© Government of Nepal · Vehicle Fitness Test Office, Teku</value></data>
+  <data name="From" xml:space="preserve"><value>From</value></data>
+  <data name="Items_Active" xml:space="preserve"><value>Active (shown in menus and forms)</value></data>
+  <data name="Items_Add" xml:space="preserve"><value>Add item</value></data>
+  <data name="Items_AddField" xml:space="preserve"><value>Add field</value></data>
+  <data name="Items_AtLeastOne" xml:space="preserve"><value>At least one field is enough</value></data>
+  <data name="Items_Color" xml:space="preserve"><value>Colour</value></data>
+  <data name="Items_ColorInvalid" xml:space="preserve"><value>Choose a colour.</value></data>
+  <data name="Items_Created" xml:space="preserve"><value>Item added.</value></data>
+  <data name="Items_Currency" xml:space="preserve"><value>Amount in rupees</value></data>
+  <data name="Items_DeleteConfirm" xml:space="preserve"><value>Delete "{0}"? This is only possible while it has no records.</value></data>
+  <data name="Items_DeleteTitle" xml:space="preserve"><value>Delete item?</value></data>
+  <data name="Items_Deleted" xml:space="preserve"><value>Item deleted.</value></data>
+  <data name="Items_Edit" xml:space="preserve"><value>Edit item</value></data>
+  <data name="Items_FieldActive" xml:space="preserve"><value>In use</value></data>
+  <data name="Items_FieldEn" xml:space="preserve"><value>Field (English)</value></data>
+  <data name="Items_FieldNameRequired" xml:space="preserve"><value>Every field needs a name.</value></data>
+  <data name="Items_FieldNe" xml:space="preserve"><value>Field (Nepali)</value></data>
+  <data name="Items_FieldRequired" xml:space="preserve"><value>An item needs at least one field in use.</value></data>
+  <data name="Items_Fields" xml:space="preserve"><value>Fields (numbers to enter)</value></data>
+  <data name="Items_FieldsHint" xml:space="preserve"><value>Each field is one number on the entry form, e.g. नयाँ, नवीकरण, पास.</value></data>
+  <data name="Items_GrantHint" xml:space="preserve"><value>Admins see it at once. Give users access on the Users page.</value></data>
+  <data name="Items_HasRecords" xml:space="preserve"><value>This item has records, so it cannot be deleted. Make it inactive instead.</value></data>
+  <data name="Items_HintEn" xml:space="preserve"><value>Description (English)</value></data>
+  <data name="Items_HintNe" xml:space="preserve"><value>Description (Nepali)</value></data>
+  <data name="Items_Icon" xml:space="preserve"><value>Icon</value></data>
+  <data name="Items_Inactive" xml:space="preserve"><value>This item is no longer in use.</value></data>
+  <data name="Items_Key" xml:space="preserve"><value>Key</value></data>
+  <data name="Items_KeyHint" xml:space="preserve"><value>Optional. English letters and digits; made from the English name if left blank. Cannot be changed later.</value></data>
+  <data name="Items_KeyInvalid" xml:space="preserve"><value>A key may have only English letters and digits, and must start with a letter.</value></data>
+  <data name="Items_KeyTaken" xml:space="preserve"><value>The key "{0}" is already used.</value></data>
+  <data name="Items_List" xml:space="preserve"><value>Items in menu order</value></data>
+  <data name="Items_NameEn" xml:space="preserve"><value>Name (English)</value></data>
+  <data name="Items_NameNe" xml:space="preserve"><value>Name (Nepali)</value></data>
+  <data name="Items_NameRequired" xml:space="preserve"><value>Enter the Nepali name.</value></data>
+  <data name="Items_OrderHint" xml:space="preserve"><value>Use the arrows to change the order of the menu, dashboard and records. Click an item to edit it.</value></data>
+  <data name="Items_RemoveFieldHint" xml:space="preserve"><value>A removed field that already has numbers is kept as "not in use", so old records stay correct.</value></data>
+  <data name="Items_Required" xml:space="preserve"><value>Required</value></data>
+  <data name="Items_ShortEn" xml:space="preserve"><value>Short name (English)</value></data>
+  <data name="Items_ShortHint" xml:space="preserve"><value>Shown in the menu; the name is used if blank.</value></data>
+  <data name="Items_ShortNe" xml:space="preserve"><value>Short name (Nepali)</value></data>
+  <data name="Items_Subtitle" xml:space="preserve"><value>What is recorded each day: add new items, change their fields, set the order.</value></data>
+  <data name="Items_Title" xml:space="preserve"><value>Items</value></data>
+  <data name="Items_Updated" xml:space="preserve"><value>Item updated.</value></data>
+  <data name="Kpi_Entries" xml:space="preserve"><value>{0} entries</value></data>
+  <data name="Kpi_OpenRecords" xml:space="preserve"><value>Open records</value></data>
+  <data name="Last7Days" xml:space="preserve"><value>Last 7 days</value></data>
+  <data name="Letter_DataDay" xml:space="preserve"><value>Data of day</value></data>
+  <data name="Letter_EditHint" xml:space="preserve"><value>Underlined text can be edited directly before printing.</value></data>
+  <data name="Letter_Reload" xml:space="preserve"><value>Reload</value></data>
+  <data name="Letter_SambatUnavailable" xml:space="preserve"><value>Nepal Sambat date could not be fetched. Type it in by hand.</value></data>
+  <data name="Letter_Subtitle" xml:space="preserve"><value>Daily progress letter, ready to print.</value></data>
+  <data name="Letter_Title" xml:space="preserve"><value>Letter (तपसिल)</value></data>
+  <data name="LightMode" xml:space="preserve"><value>Light mode</value></data>
+  <data name="Loading" xml:space="preserve"><value>Loading…</value></data>
+  <data name="Login_Checking" xml:space="preserve"><value>Checking…</value></data>
+  <data name="Login_Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Login_EmailRequired" xml:space="preserve"><value>Enter your email.</value></data>
+  <data name="Login_Failed" xml:space="preserve"><value>Wrong email or password.</value></data>
+  <data name="Login_Footer" xml:space="preserve"><value>Government of Nepal · Ministry of Physical Infrastructure and Transport</value></data>
+  <data name="Login_Inactive" xml:space="preserve"><value>This account has been deactivated. Contact the administrator.</value></data>
+  <data name="Login_Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Login_PasswordRequired" xml:space="preserve"><value>Enter your password.</value></data>
+  <data name="Login_Submit" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Login_Subtitle" xml:space="preserve"><value>Use your office email and password.</value></data>
+  <data name="Login_Title" xml:space="preserve"><value>Sign in</value></data>
+  <data name="Menu" xml:space="preserve"><value>Menu</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>Move down</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>Move up</value></data>
+  <data name="Nav_Account" xml:space="preserve"><value>Account</value></data>
+  <data name="Nav_Admin" xml:space="preserve"><value>Administration</value></data>
+  <data name="Nav_ChangePassword" xml:space="preserve"><value>Change password</value></data>
+  <data name="Nav_Dashboard" xml:space="preserve"><value>Dashboard</value></data>
+  <data name="Nav_DataEntry" xml:space="preserve"><value>Daily entry</value></data>
+  <data name="Nav_Items" xml:space="preserve"><value>Items</value></data>
+  <data name="Nav_Letter" xml:space="preserve"><value>Letter (तपसिल)</value></data>
+  <data name="Nav_Logout" xml:space="preserve"><value>Log out</value></data>
+  <data name="Nav_ProgressExcel" xml:space="preserve"><value>Progress Excel</value></data>
+  <data name="Nav_Records" xml:space="preserve"><value>Records</value></data>
+  <data name="Nav_ReportSettings" xml:space="preserve"><value>Report settings</value></data>
+  <data name="Nav_Reports" xml:space="preserve"><value>Reports</value></data>
+  <data name="Nav_Summary" xml:space="preserve"><value>Range summary</value></data>
+  <data name="Nav_Users" xml:space="preserve"><value>Users</value></data>
+  <data name="NextDay" xml:space="preserve"><value>Next day</value></data>
+  <data name="No" xml:space="preserve"><value>No</value></data>
+  <data name="NotAllowed" xml:space="preserve"><value>You do not have permission for this.</value></data>
+  <data name="NotFound" xml:space="preserve"><value>The page you are looking for was not found.</value></data>
+  <data name="OfficeName" xml:space="preserve"><value>Vehicle Fitness Test Office, Teku</value></data>
+  <data name="OfficeSubtitle" xml:space="preserve"><value>Daily progress records</value></data>
+  <data name="Password_Changed" xml:space="preserve"><value>Password changed.</value></data>
+  <data name="Password_Confirm" xml:space="preserve"><value>Confirm new password</value></data>
+  <data name="Password_Current" xml:space="preserve"><value>Current password</value></data>
+  <data name="Password_FillAll" xml:space="preserve"><value>Fill in every field.</value></data>
+  <data name="Password_Mismatch" xml:space="preserve"><value>The new passwords do not match.</value></data>
+  <data name="Password_New" xml:space="preserve"><value>New password</value></data>
+  <data name="Password_Submit" xml:space="preserve"><value>Change password</value></data>
+  <data name="Password_Subtitle" xml:space="preserve"><value>Choose a new password for your account.</value></data>
+  <data name="Password_Title" xml:space="preserve"><value>Change password</value></data>
+  <data name="PreviousDay" xml:space="preserve"><value>Previous day</value></data>
+  <data name="Print" xml:space="preserve"><value>Print</value></data>
+  <data name="Progress_AlreadyHasData" xml:space="preserve"><value>{0} already has records in the database.</value></data>
+  <data name="Progress_AppendDownload" xml:space="preserve"><value>Add to Excel and download</value></data>
+  <data name="Progress_AppendNote" xml:space="preserve"><value>Rows are added at the end of the All Data sheet.</value></data>
+  <data name="Progress_AppendSave" xml:space="preserve"><value>Add to Excel and save</value></data>
+  <data name="Progress_Appended" xml:space="preserve"><value>{0} dates added to the Excel.</value></data>
+  <data name="Progress_AppendedDownloaded" xml:space="preserve"><value>{0} dates added; the updated Excel was downloaded.</value></data>
+  <data name="Progress_CandidateCount" xml:space="preserve"><value>{0} dates can be imported</value></data>
+  <data name="Progress_DownloadsCopy" xml:space="preserve"><value>Your browser cannot save in place, so an updated copy is downloaded.</value></data>
+  <data name="Progress_File" xml:space="preserve"><value>File: {0}</value></data>
+  <data name="Progress_ImportAll" xml:space="preserve"><value>Import all ({0})</value></data>
+  <data name="Progress_ImportFailed" xml:space="preserve"><value>{0} dates could not be imported.</value></data>
+  <data name="Progress_ImportHint" xml:space="preserve"><value>Click a date to import just that day.</value></data>
+  <data name="Progress_Imported" xml:space="preserve"><value>{0} imported.</value></data>
+  <data name="Progress_ImportedMany" xml:space="preserve"><value>{0} dates imported.</value></data>
+  <data name="Progress_MissingCount" xml:space="preserve"><value>{0} dates missing from the Excel</value></data>
+  <data name="Progress_NoValues" xml:space="preserve"><value>{0} has no numbers to import.</value></data>
+  <data name="Progress_NothingMissing" xml:space="preserve"><value>The Excel already has every date.</value></data>
+  <data name="Progress_NothingToImport" xml:space="preserve"><value>Nothing to import: the database has every date.</value></data>
+  <data name="Progress_PickAndCheck" xml:space="preserve"><value>Pick Excel and check</value></data>
+  <data name="Progress_PickExcel" xml:space="preserve"><value>Pick Excel</value></data>
+  <data name="Progress_Subtitle" xml:space="preserve"><value>Keep Progress Records.xlsm and the database in step.</value></data>
+  <data name="Progress_Title" xml:space="preserve"><value>Progress Records Excel</value></data>
+  <data name="Progress_ToDatabase" xml:space="preserve"><value>Excel → Database</value></data>
+  <data name="Progress_ToDatabaseHint" xml:space="preserve"><value>Import dates that are in the Excel but have no data here.</value></data>
+  <data name="Progress_ToExcel" xml:space="preserve"><value>Database → Excel</value></data>
+  <data name="Progress_ToExcelHint" xml:space="preserve"><value>Pick Progress Records.xlsm to find dates that have data here but are not yet in the Excel.</value></data>
+  <data name="Progress_WritesBack" xml:space="preserve"><value>The picked file is saved in place.</value></data>
+  <data name="Records_Count" xml:space="preserve"><value>{0} records</value></data>
+  <data name="Records_Module" xml:space="preserve"><value>Item</value></data>
+  <data name="Records_None" xml:space="preserve"><value>No records in this period.</value></data>
+  <data name="Records_Subtitle" xml:space="preserve"><value>Browse and export entries by item and date.</value></data>
+  <data name="Records_Title" xml:space="preserve"><value>Records</value></data>
+  <data name="Refresh" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Report_AddLine" xml:space="preserve"><value>Add line</value></data>
+  <data name="Report_Default" xml:space="preserve"><value>Restore default</value></data>
+  <data name="Report_Hidden" xml:space="preserve"><value>Hidden — click to show</value></data>
+  <data name="Report_Hint" xml:space="preserve"><value>For each line pick the item fields that add up under नयाँ and नवीकरण. Hidden lines are left out and the numbering skips them.</value></data>
+  <data name="Report_LineName" xml:space="preserve"><value>Line name (as printed)</value></data>
+  <data name="Report_Lines" xml:space="preserve"><value>Lines</value></data>
+  <data name="Report_NabikaranFrom" xml:space="preserve"><value>नवीकरण = sum of</value></data>
+  <data name="Report_NameRequired" xml:space="preserve"><value>Every line needs a name.</value></data>
+  <data name="Report_NayaFrom" xml:space="preserve"><value>नयाँ = sum of</value></data>
+  <data name="Report_NoLines" xml:space="preserve"><value>No lines yet. Add one, or restore the default.</value></data>
+  <data name="Report_Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="Report_PreviewHint" xml:space="preserve"><value>With today's numbers ({0}).</value></data>
+  <data name="Report_Save" xml:space="preserve"><value>Save settings</value></data>
+  <data name="Report_Saved" xml:space="preserve"><value>Report settings saved.</value></data>
+  <data name="Report_Shown" xml:space="preserve"><value>Shown — click to hide</value></data>
+  <data name="Report_Subtitle" xml:space="preserve"><value>Which lines the letter and summary show, in which order, and what adds up into each.</value></data>
+  <data name="Report_Title" xml:space="preserve"><value>Report settings (तपसिल)</value></data>
+  <data name="Report_Unsaved" xml:space="preserve"><value>You have unsaved changes.</value></data>
+  <data name="Role_Admin" xml:space="preserve"><value>Administrator</value></data>
+  <data name="Role_User" xml:space="preserve"><value>User</value></data>
+  <data name="Search" xml:space="preserve"><value>Search</value></data>
+  <data name="Submit" xml:space="preserve"><value>Save</value></data>
+  <data name="Summary_NoPrevious" xml:space="preserve"><value>There is no earlier day with records.</value></data>
+  <data name="Summary_Subtitle" xml:space="preserve"><value>तपसिल totals for any date range.</value></data>
+  <data name="Summary_Title" xml:space="preserve"><value>Range summary</value></data>
+  <data name="Summary_WithPrevious" xml:space="preserve"><value>Previous day + today Excel</value></data>
+  <data name="Summary_WithPreviousHint" xml:space="preserve"><value>The previous entry day's तपसिल on top, today's below after 4 blank rows, in one Excel file.</value></data>
+  <data name="SwitchLanguage" xml:space="preserve"><value>नेपाली</value></data>
+  <data name="ThisMonth" xml:space="preserve"><value>This month</value></data>
+  <data name="To" xml:space="preserve"><value>To</value></data>
+  <data name="Today" xml:space="preserve"><value>Today</value></data>
+  <data name="Update" xml:space="preserve"><value>Update</value></data>
+  <data name="Users_Active" xml:space="preserve"><value>Account active</value></data>
+  <data name="Users_ActiveShort" xml:space="preserve"><value>Active</value></data>
+  <data name="Users_Add" xml:space="preserve"><value>Add user</value></data>
+  <data name="Users_AdminAll" xml:space="preserve"><value>Administrators have access to every item.</value></data>
+  <data name="Users_AllModules" xml:space="preserve"><value>All items</value></data>
+  <data name="Users_CanPrint" xml:space="preserve"><value>Can print the letter</value></data>
+  <data name="Users_ClearAll" xml:space="preserve"><value>Clear all</value></data>
+  <data name="Users_Created" xml:space="preserve"><value>User created.</value></data>
+  <data name="Users_Designation" xml:space="preserve"><value>Designation</value></data>
+  <data name="Users_Edit" xml:space="preserve"><value>Edit user</value></data>
+  <data name="Users_Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Users_FillRequired" xml:space="preserve"><value>Fill in name, email and designation.</value></data>
+  <data name="Users_FullName" xml:space="preserve"><value>Full name</value></data>
+  <data name="Users_Inactive" xml:space="preserve"><value>Inactive</value></data>
+  <data name="Users_Letter" xml:space="preserve"><value>Letter</value></data>
+  <data name="Users_List" xml:space="preserve"><value>All users</value></data>
+  <data name="Users_Modules" xml:space="preserve"><value>Items</value></data>
+  <data name="Users_ModulesHint" xml:space="preserve"><value>Items this user may enter data for.</value></data>
+  <data name="Users_NewPasswordOptional" xml:space="preserve"><value>New password (leave blank to keep)</value></data>
+  <data name="Users_NoModules" xml:space="preserve"><value>No items</value></data>
+  <data name="Users_None" xml:space="preserve"><value>No users found.</value></data>
+  <data name="Users_Password" xml:space="preserve"><value>Password</value></data>
+  <data name="Users_PasswordHint" xml:space="preserve"><value>At least 6 characters</value></data>
+  <data name="Users_PasswordRequired" xml:space="preserve"><value>A password is required for a new user.</value></data>
+  <data name="Users_Role" xml:space="preserve"><value>Role</value></data>
+  <data name="Users_SelectAll" xml:space="preserve"><value>Select all</value></data>
+  <data name="Users_SomeModules" xml:space="preserve"><value>{0} of {1} items</value></data>
+  <data name="Users_Status" xml:space="preserve"><value>Status</value></data>
+  <data name="Users_Subtitle" xml:space="preserve"><value>Accounts, roles and item access.</value></data>
+  <data name="Users_Title" xml:space="preserve"><value>Users</value></data>
+  <data name="Users_Updated" xml:space="preserve"><value>User updated.</value></data>
+  <data name="View" xml:space="preserve"><value>View</value></data>
+  <data name="Working" xml:space="preserve"><value>Please wait…</value></data>
+  <data name="Yes" xml:space="preserve"><value>Yes</value></data>
+</root>

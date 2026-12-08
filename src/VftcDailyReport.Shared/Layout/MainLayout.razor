@@ -1,0 +1,116 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject ISessionService Session
+@inject NavigationManager Nav
+@inject UiState Ui
+@inject LanguageState Language
+@inject AppText T
+@inject CatalogState Catalog
+
+<MudThemeProvider Theme="AppTheme.Theme" IsDarkMode="Ui.DarkMode" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+@if (Session.CurrentUser is not { } user || !Catalog.IsLoaded)
+{
+    <div class="app-splash">
+        <img src="_content/VftcDailyReport.Shared/img/emblem.png" alt="" />
+        <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+    </div>
+}
+else
+{
+    <MudLayout>
+        <MudAppBar Elevation="1" Class="no-print">
+            <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start"
+                           OnClick="() => _drawerOpen = !_drawerOpen" aria-label="@T["Menu"]" />
+            <img class="app-emblem" src="_content/VftcDailyReport.Shared/img/emblem.png" alt="@T["EmblemAlt"]" />
+            <div class="app-title">
+                <div class="app-title-main">@T["OfficeName"]</div>
+                <div class="app-title-sub">@T["OfficeSubtitle"]</div>
+            </div>
+            <MudSpacer />
+            <MudText Typo="Typo.body2" Class="d-none d-md-flex mr-2 app-today">@T.DateLong(OfficeDates.Today)</MudText>
+            <MudTooltip Text="@T["SwitchLanguage"]">
+                <MudButton Variant="Variant.Text" Color="Color.Inherit" OnClick="ToggleLanguageAsync"
+                           StartIcon="@Icons.Material.Filled.Translate" Class="px-2">@(Language.IsNepali ? "EN" : "नेपाली")</MudButton>
+            </MudTooltip>
+            <MudTooltip Text="@(Ui.DarkMode ? T["LightMode"] : T["DarkMode"])">
+                <MudIconButton Icon="@(Ui.DarkMode ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)"
+                               Color="Color.Inherit" OnClick="Ui.Toggle" />
+            </MudTooltip>
+            <MudMenu AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
+                <ActivatorContent>
+                    <MudButton Variant="Variant.Text" Color="Color.Inherit" StartIcon="@Icons.Material.Filled.AccountCircle"
+                               Class="app-user-button">
+                        <span class="d-none d-sm-inline">@user.FullName</span>
+                    </MudButton>
+                </ActivatorContent>
+                <ChildContent>
+                    <div class="px-4 py-2">
+                        <MudText Typo="Typo.subtitle2">@user.FullName</MudText>
+                        <MudText Typo="Typo.caption">@user.Designation · @(user.IsAdmin ? T["Role_Admin"] : T["Role_User"])</MudText>
+                    </div>
+                    <MudDivider />
+                    <MudMenuItem Icon="@Icons.Material.Filled.Key" Href="account/password">@T["Nav_ChangePassword"]</MudMenuItem>
+                    <MudMenuItem Icon="@Icons.Material.Filled.Logout" OnClick="LogoutAsync">@T["Nav_Logout"]</MudMenuItem>
+                </ChildContent>
+            </MudMenu>
+        </MudAppBar>
+
+        <MudDrawer @bind-Open="_drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="1"
+                   Variant="DrawerVariant.Responsive" Class="no-print">
+            <NavMenu User="user" OnLogout="LogoutAsync" />
+        </MudDrawer>
+
+        <MudMainContent Class="app-main">
+            <MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="py-4 px-3 px-sm-6">
+                @Body
+            </MudContainer>
+            <footer class="app-footer no-print">@T["Footer"]</footer>
+        </MudMainContent>
+    </MudLayout>
+}
+
+@code {
+    private bool _drawerOpen = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Session.Changed += OnChanged;
+        Ui.Changed += OnChanged;
+        Language.CultureChanged += OnChanged;
+        Catalog.Changed += OnChanged;
+        await Language.InitializeAsync();
+        await Session.InitializeAsync();
+        if (Session.CurrentUser is not null)
+        {
+            try { await Catalog.LoadAsync(); }
+            catch { /* RedirectIfSignedOut / the pages report the problem */ }
+        }
+        RedirectIfSignedOut();
+    }
+
+    private void RedirectIfSignedOut()
+    {
+        if (Session.CurrentUser is not null) return;
+        var path = Nav.ToBaseRelativePath(Nav.Uri);
+        var returnUrl = string.IsNullOrEmpty(path) || path.StartsWith("login") ? "" : $"?returnUrl={Uri.EscapeDataString(path)}";
+        Nav.NavigateTo($"login{returnUrl}", replace: true);
+    }
+
+    private void OnChanged() => InvokeAsync(() => { RedirectIfSignedOut(); StateHasChanged(); });
+
+    private Task ToggleLanguageAsync() => Language.SetAsync(!Language.IsNepali);
+
+    private Task LogoutAsync() => Session.LogoutAsync();
+
+    public void Dispose()
+    {
+        Session.Changed -= OnChanged;
+        Ui.Changed -= OnChanged;
+        Language.CultureChanged -= OnChanged;
+        Catalog.Changed -= OnChanged;
+    }
+}

@@ -1,0 +1,3 @@
+[submodule "NepaliTools"]
+	path = NepaliTools
+	url = https://github.com/skamma90/NepaliTools.git

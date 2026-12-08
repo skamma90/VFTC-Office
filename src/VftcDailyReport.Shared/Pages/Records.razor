@@ -1,0 +1,151 @@
+@page "/records"
+@page "/records/{ModuleKey}"
+@inherits AppPageBase
+@inject IEntryService Entries
+@inject IFileHost Files
+
+<PageTitle>@T["Nav_Records"] · @T["OfficeName"]</PageTitle>
+
+<PageHeader Title="@T["Records_Title"]" Subtitle="@T["Records_Subtitle"]" Icon="@Icons.Material.Filled.ManageSearch"
+            Color="@_module.Color" />
+
+<MudPaper Class="pa-4 panel mb-3" Elevation="0">
+    <div class="filter-bar">
+        <MudSelect T="string" Value="_module.Key" ValueChanged="SelectModuleAsync" Label="@T["Records_Module"]"
+                   Variant="Variant.Outlined" Dense="true" Class="filter-module">
+            @foreach (var m in Items.Everything)
+            {
+                <MudSelectItem T="string" Value="@m.Key">@T.ModuleTitle(m)</MudSelectItem>
+            }
+        </MudSelect>
+        <BsDateField @bind-Value="_from" Label="@T["From"]" Max="_to" Class="filter-date" />
+        <BsDateField @bind-Value="_to" Label="@T["To"]" Min="_from" Max="OfficeDates.Today" Class="filter-date" />
+        <MudButtonGroup Variant="Variant.Outlined" Size="Size.Small" Class="filter-quick">
+            <MudButton OnClick="() => QuickAsync(0)">@T["Today"]</MudButton>
+            <MudButton OnClick="() => QuickAsync(6)">@T["Last7Days"]</MudButton>
+            <MudButton OnClick="ThisMonthAsync">@T["ThisMonth"]</MudButton>
+        </MudButtonGroup>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="LoadAsync" Disabled="_loading || _from is null || _to is null"
+                   StartIcon="@Icons.Material.Filled.Search">@T["View"]</MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Success" OnClick="ExportAsync" Disabled="_rows.Count == 0"
+                   StartIcon="@Icons.Material.Filled.FileDownload">@T["DownloadExcel"]</MudButton>
+    </div>
+</MudPaper>
+
+@if (_loading)
+{
+    <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="mb-2" />
+}
+
+<div class="summary-chips">
+    <MudChip T="string" Variant="Variant.Outlined">@T["Records_Count", T.Num(_rows.Count)]</MudChip>
+    @foreach (var f in _module.Fields)
+    {
+        <MudChip T="string" Variant="Variant.Outlined">@T.ColumnLabel(_module, f): <b class="ml-1">@T.Num(_rows.Sum(r => r.Get(f.Key)))</b></MudChip>
+    }
+    @if (_module.Fields.Count > 1)
+    {
+        <MudChip T="string" Color="Color.Primary">@T["Col_Total"]: <b class="ml-1">@T.Num(_rows.Sum(r => r.Total))</b></MudChip>
+    }
+</div>
+
+<MudPaper Class="panel" Elevation="0">
+    <div class="table-scroll">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>@T["Col_Date"]</th>
+                    <th>@T["Col_Time"]</th>
+                    @foreach (var f in _module.Fields)
+                    {
+                        <th class="num">@T.ColumnLabel(_module, f)</th>
+                    }
+                    @if (_module.Fields.Count > 1)
+                    {
+                        <th class="num">@T["Col_Total"]</th>
+                    }
+                    <th>@T["Col_EnteredBy"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (_rows.Count == 0)
+                {
+                    <tr><td colspan="@(_module.Fields.Count + 4)" class="empty">@(_loading ? T["Loading"] : T["Records_None"])</td></tr>
+                }
+                @foreach (var row in _rows)
+                {
+                    <tr>
+                        <td>@T.Date(row.EntryDate)</td>
+                        <td class="muted">@OfficeDates.Time(row.CreatedAtUtc)</td>
+                        @foreach (var f in _module.Fields)
+                        {
+                            <td class="num">@T.Num(row.Get(f.Key))</td>
+                        }
+                        @if (_module.Fields.Count > 1)
+                        {
+                            <td class="num strong">@T.Num(row.Total)</td>
+                        }
+                        <td>@row.CreatedByName</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</MudPaper>
+
+@code {
+    [Parameter] public string? ModuleKey { get; set; }
+
+    private ModuleDefinition _module = new() { Key = "" };
+    private DateOnly? _from = OfficeDates.Today, _to = OfficeDates.Today;
+    private IReadOnlyList<EntryDto> _rows = [];
+    private bool _loading;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var wanted = Items.Find(ModuleKey) ?? Items.For(CurrentUser).FirstOrDefault() ?? Items.All.FirstOrDefault();
+        if (wanted is null) return;
+        if (wanted == _module && _rows.Count > 0) return;
+        _module = wanted;
+        await LoadAsync();
+    }
+
+    private Task SelectModuleAsync(string key)
+    {
+        Nav.NavigateTo($"records/{key}");
+        return Task.CompletedTask;
+    }
+
+    private async Task QuickAsync(int daysBack)
+    {
+        _to = OfficeDates.Today;
+        _from = _to.Value.AddDays(-daysBack);
+        await LoadAsync();
+    }
+
+    private async Task ThisMonthAsync()
+    {
+        var today = OfficeDates.Today;
+        var bs = OfficeDates.ToBs(today);
+        _from = OfficeDates.ToAd(new NepaliDate(bs.Year, bs.Month, 1));
+        _to = today;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        if (_from is not { } from || _to is not { } to) return;
+        if (from > to) (_from, _to) = (to, from);
+        _loading = true;
+        await RunAsync(async () => _rows = (await Entries.GetAsync(_module.Key, _from!.Value, _to!.Value))
+            .OrderByDescending(r => r.EntryDate).ThenByDescending(r => r.CreatedAtUtc).ToList());
+        _loading = false;
+    }
+
+    private Task ExportAsync() => RunAsync(async () =>
+    {
+        var bytes = TapasilExcel.RecordsList(_module, _rows, f => T.ColumnLabel(_module, f));
+        var name = TapasilExcel.SafeFileName($"{_module.Key}-{OfficeDates.Bs(_from!.Value)}-{OfficeDates.Bs(_to!.Value)}.xlsx");
+        await Files.SaveAsync(name, bytes, ContentTypes.Xlsx);
+    });
+}

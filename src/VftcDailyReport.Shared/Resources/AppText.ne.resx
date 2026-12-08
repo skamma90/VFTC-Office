@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Cancel" xml:space="preserve"><value>रद्द गर्नुहोस्</value></data>
+  <data name="Col_Date" xml:space="preserve"><value>मिति</value></data>
+  <data name="Col_EnteredBy" xml:space="preserve"><value>प्रविष्टकर्ता</value></data>
+  <data name="Col_Time" xml:space="preserve"><value>समय</value></data>
+  <data name="Col_Total" xml:space="preserve"><value>जम्मा</value></data>
+  <data name="Create" xml:space="preserve"><value>सिर्जना गर्नुहोस्</value></data>
+  <data name="Currency" xml:space="preserve"><value>रु.</value></data>
+  <data name="DarkMode" xml:space="preserve"><value>अँध्यारो मोड</value></data>
+  <data name="Dashboard_Activity" xml:space="preserve"><value>हालका गतिविधि</value></data>
+  <data name="Dashboard_AllDone" xml:space="preserve"><value>आज सबै शीर्षकको प्रविष्टि भइसक्यो।</value></data>
+  <data name="Dashboard_Greeting" xml:space="preserve"><value>नमस्ते, {0}</value></data>
+  <data name="Dashboard_Live" xml:space="preserve"><value>प्रत्यक्ष</value></data>
+  <data name="Dashboard_NoActivity" xml:space="preserve"><value>अहिलेसम्म कुनै गतिविधि छैन।</value></data>
+  <data name="Dashboard_Pending" xml:space="preserve"><value>आज प्रविष्टि बाँकी</value></data>
+  <data name="Dashboard_PendingHint" xml:space="preserve"><value>यी शीर्षकहरूको आज कुनै प्रविष्टि छैन।</value></data>
+  <data name="Dashboard_Shortcuts" xml:space="preserve"><value>छिटो पहुँच</value></data>
+  <data name="Dashboard_Subtitle" xml:space="preserve"><value>आजको प्रगति · {0}</value></data>
+  <data name="Delete" xml:space="preserve"><value>मेटाउनुहोस्</value></data>
+  <data name="Delete_Confirm" xml:space="preserve"><value>{0} को {1} मा प्रविष्ट गरिएको अभिलेख मेटाउने? यो फिर्ता गर्न सकिँदैन।</value></data>
+  <data name="Delete_Done" xml:space="preserve"><value>अभिलेख मेटाइयो।</value></data>
+  <data name="Delete_Title" xml:space="preserve"><value>अभिलेख मेटाउने?</value></data>
+  <data name="DownloadExcel" xml:space="preserve"><value>एक्सेल डाउनलोड</value></data>
+  <data name="Edit" xml:space="preserve"><value>सम्पादन</value></data>
+  <data name="Edited_By" xml:space="preserve"><value>{0} द्वारा सम्पादित</value></data>
+  <data name="EmblemAlt" xml:space="preserve"><value>नेपाल सरकारको निशान छाप</value></data>
+  <data name="Entry_AtLeastOne" xml:space="preserve"><value>कम्तिमा एउटा विवरण भर्नुहोस्।</value></data>
+  <data name="Entry_DayRecords" xml:space="preserve"><value>{0} का अभिलेख</value></data>
+  <data name="Entry_Edit" xml:space="preserve"><value>प्रविष्टि सम्पादन</value></data>
+  <data name="Entry_FillRequired" xml:space="preserve"><value>* चिन्ह भएका सबै विवरण भर्नुहोस्।</value></data>
+  <data name="Entry_ForDay" xml:space="preserve"><value>मिति</value></data>
+  <data name="Entry_New" xml:space="preserve"><value>नयाँ प्रविष्टि</value></data>
+  <data name="Entry_NoRecords" xml:space="preserve"><value>यस दिनको कुनै अभिलेख छैन।</value></data>
+  <data name="Entry_OnlyToday" xml:space="preserve"><value>तपाईंले आजको अभिलेख मात्र थप्न र सच्याउन सक्नुहुन्छ।</value></data>
+  <data name="Entry_Saved" xml:space="preserve"><value>{0}: प्रविष्टि सुरक्षित भयो।</value></data>
+  <data name="Entry_TodayRecords" xml:space="preserve"><value>आजका अभिलेख</value></data>
+  <data name="Entry_Updated" xml:space="preserve"><value>{0}: प्रविष्टि अद्यावधिक भयो।</value></data>
+  <data name="Error_CannotLockSelf" xml:space="preserve"><value>तपाईं आफैंलाई निष्क्रिय गर्न वा आफ्नो प्रशासक भूमिका हटाउन सक्नुहुन्न।</value></data>
+  <data name="Error_CurrentPasswordWrong" xml:space="preserve"><value>हालको पासवर्ड मिलेन।</value></data>
+  <data name="Error_EmailInvalid" xml:space="preserve"><value>सही इमेल लेख्नुहोस्।</value></data>
+  <data name="Error_EmailTaken" xml:space="preserve"><value>यो इमेल अर्को प्रयोगकर्ताले प्रयोग गरिसकेको छ।</value></data>
+  <data name="Error_ExcelBroken" xml:space="preserve"><value>एक्सेल फाइल पढ्न सकिएन; बिग्रिएको हुन सक्छ।</value></data>
+  <data name="Error_FutureDate" xml:space="preserve"><value>भविष्यको मितिमा अभिलेख राख्न मिल्दैन।</value></data>
+  <data name="Error_Negative" xml:space="preserve"><value>संख्या ऋणात्मक हुन सक्दैन।</value></data>
+  <data name="Error_Network" xml:space="preserve"><value>सर्भरसँग जोडिन सकिएन। इन्टरनेट जाँच्नुहोस्।</value></data>
+  <data name="Error_NoAllDataSheet" xml:space="preserve"><value>एक्सेलमा "All Data" पाना छैन।</value></data>
+  <data name="Error_NotExcel" xml:space="preserve"><value>यो एक्सेल (.xlsx / .xlsm) फाइल होइन।</value></data>
+  <data name="Error_PasswordTooShort" xml:space="preserve"><value>पासवर्ड कम्तिमा ६ अक्षरको हुनुपर्छ।</value></data>
+  <data name="Error_RecordNotFound" xml:space="preserve"><value>अभिलेख भेटिएन। मेटाइएको हुन सक्छ।</value></data>
+  <data name="Error_SignedOut" xml:space="preserve"><value>तपाईंको सत्र सकियो। कृपया पुन: लगइन गर्नुहोस्।</value></data>
+  <data name="Error_Timeout" xml:space="preserve"><value>सर्भरले जवाफ दिन धेरै समय लियो। फेरि प्रयास गर्नुहोस्।</value></data>
+  <data name="Error_Unexpected" xml:space="preserve"><value>केही गडबडी भयो। फेरि प्रयास गर्नुहोस्।</value></data>
+  <data name="Error_UnknownModule" xml:space="preserve"><value>अज्ञात शीर्षक: {0}</value></data>
+  <data name="Error_UserNotFound" xml:space="preserve"><value>प्रयोगकर्ता भेटिएन।</value></data>
+  <data name="Footer" xml:space="preserve"><value>© नेपाल सरकार · सवारी परीक्षण कार्यालय, टेकु</value></data>
+  <data name="From" xml:space="preserve"><value>देखि</value></data>
+  <data name="Items_Active" xml:space="preserve"><value>सक्रिय (मेनु र फारममा देखिने)</value></data>
+  <data name="Items_Add" xml:space="preserve"><value>शीर्षक थप्नुहोस्</value></data>
+  <data name="Items_AddField" xml:space="preserve"><value>विवरण थप्नुहोस्</value></data>
+  <data name="Items_AtLeastOne" xml:space="preserve"><value>कम्तिमा एउटा विवरण भए पुग्ने</value></data>
+  <data name="Items_Color" xml:space="preserve"><value>रङ</value></data>
+  <data name="Items_ColorInvalid" xml:space="preserve"><value>रङ छान्नुहोस्।</value></data>
+  <data name="Items_Created" xml:space="preserve"><value>शीर्षक थपियो।</value></data>
+  <data name="Items_Currency" xml:space="preserve"><value>रकम (रुपैयाँ)</value></data>
+  <data name="Items_DeleteConfirm" xml:space="preserve"><value>"{0}" मेटाउने? अभिलेख नभएसम्म मात्र मेटाउन मिल्छ।</value></data>
+  <data name="Items_DeleteTitle" xml:space="preserve"><value>शीर्षक मेटाउने?</value></data>
+  <data name="Items_Deleted" xml:space="preserve"><value>शीर्षक मेटाइयो।</value></data>
+  <data name="Items_Edit" xml:space="preserve"><value>शीर्षक सम्पादन</value></data>
+  <data name="Items_FieldActive" xml:space="preserve"><value>प्रयोगमा</value></data>
+  <data name="Items_FieldEn" xml:space="preserve"><value>विवरण (अंग्रेजी)</value></data>
+  <data name="Items_FieldNameRequired" xml:space="preserve"><value>प्रत्येक विवरणको नाम चाहिन्छ।</value></data>
+  <data name="Items_FieldNe" xml:space="preserve"><value>विवरण (नेपाली)</value></data>
+  <data name="Items_FieldRequired" xml:space="preserve"><value>शीर्षकमा कम्तिमा एउटा प्रयोगमा रहेको विवरण चाहिन्छ।</value></data>
+  <data name="Items_Fields" xml:space="preserve"><value>विवरणहरू (भर्ने संख्या)</value></data>
+  <data name="Items_FieldsHint" xml:space="preserve"><value>प्रत्येक विवरण प्रविष्टि फारमको एउटा संख्या हो, जस्तै नयाँ, नवीकरण, पास।</value></data>
+  <data name="Items_GrantHint" xml:space="preserve"><value>प्रशासकले तुरुन्तै देख्छन्। प्रयोगकर्तालाई प्रयोगकर्ता पृष्ठबाट अनुमति दिनुहोस्।</value></data>
+  <data name="Items_HasRecords" xml:space="preserve"><value>यो शीर्षकको अभिलेख भएकाले मेटाउन मिल्दैन। बरु निष्क्रिय बनाउनुहोस्।</value></data>
+  <data name="Items_HintEn" xml:space="preserve"><value>विवरण (अंग्रेजी)</value></data>
+  <data name="Items_HintNe" xml:space="preserve"><value>विवरण (नेपाली)</value></data>
+  <data name="Items_Icon" xml:space="preserve"><value>चिन्ह</value></data>
+  <data name="Items_Inactive" xml:space="preserve"><value>यो शीर्षक अब प्रयोगमा छैन।</value></data>
+  <data name="Items_Key" xml:space="preserve"><value>कुञ्जी</value></data>
+  <data name="Items_KeyHint" xml:space="preserve"><value>ऐच्छिक। अंग्रेजी अक्षर र अंक; खाली छोडे अंग्रेजी नामबाट बनिन्छ। पछि बदल्न मिल्दैन।</value></data>
+  <data name="Items_KeyInvalid" xml:space="preserve"><value>कुञ्जीमा अंग्रेजी अक्षर र अंक मात्र हुन्छन्, र अक्षरबाट सुरु हुनुपर्छ।</value></data>
+  <data name="Items_KeyTaken" xml:space="preserve"><value>कुञ्जी "{0}" पहिले नै प्रयोग भएको छ।</value></data>
+  <data name="Items_List" xml:space="preserve"><value>मेनुको क्रममा शीर्षकहरू</value></data>
+  <data name="Items_NameEn" xml:space="preserve"><value>नाम (अंग्रेजी)</value></data>
+  <data name="Items_NameNe" xml:space="preserve"><value>नाम (नेपाली)</value></data>
+  <data name="Items_NameRequired" xml:space="preserve"><value>नेपाली नाम लेख्नुहोस्।</value></data>
+  <data name="Items_OrderHint" xml:space="preserve"><value>मेनु, ड्यासबोर्ड र अभिलेखको क्रम बदल्न तीर प्रयोग गर्नुहोस्। सम्पादन गर्न शीर्षकमा क्लिक गर्नुहोस्।</value></data>
+  <data name="Items_RemoveFieldHint" xml:space="preserve"><value>संख्या भइसकेको विवरण हटाउँदा "प्रयोगमा नभएको" बनाइन्छ, ताकि पुराना अभिलेख सही रहून्।</value></data>
+  <data name="Items_Required" xml:space="preserve"><value>अनिवार्य</value></data>
+  <data name="Items_ShortEn" xml:space="preserve"><value>छोटो नाम (अंग्रेजी)</value></data>
+  <data name="Items_ShortHint" xml:space="preserve"><value>मेनुमा देखिन्छ; खाली भए नाम नै प्रयोग हुन्छ।</value></data>
+  <data name="Items_ShortNe" xml:space="preserve"><value>छोटो नाम (नेपाली)</value></data>
+  <data name="Items_Subtitle" xml:space="preserve"><value>दैनिक रूपमा के-के राख्ने: नयाँ शीर्षक थप्नुहोस्, विवरण मिलाउनुहोस्, क्रम मिलाउनुहोस्।</value></data>
+  <data name="Items_Title" xml:space="preserve"><value>शीर्षकहरू</value></data>
+  <data name="Items_Updated" xml:space="preserve"><value>शीर्षक अद्यावधिक भयो।</value></data>
+  <data name="Kpi_Entries" xml:space="preserve"><value>{0} प्रविष्टि</value></data>
+  <data name="Kpi_OpenRecords" xml:space="preserve"><value>अभिलेख हेर्नुहोस्</value></data>
+  <data name="Last7Days" xml:space="preserve"><value>पछिल्लो ७ दिन</value></data>
+  <data name="Letter_DataDay" xml:space="preserve"><value>डाटाको मिति</value></data>
+  <data name="Letter_EditHint" xml:space="preserve"><value>रेखाङ्कित अक्षरहरू प्रिन्ट गर्नुअघि सिधै सच्याउन सकिन्छ।</value></data>
+  <data name="Letter_Reload" xml:space="preserve"><value>पुन: ल्याउनुहोस्</value></data>
+  <data name="Letter_SambatUnavailable" xml:space="preserve"><value>नेपाल संवत मिति ल्याउन सकिएन। हातैले लेख्नुहोस्।</value></data>
+  <data name="Letter_Subtitle" xml:space="preserve"><value>प्रिन्ट गर्न तयार दैनिक प्रगति पत्र।</value></data>
+  <data name="Letter_Title" xml:space="preserve"><value>पत्र (तपसिल)</value></data>
+  <data name="LightMode" xml:space="preserve"><value>उज्यालो मोड</value></data>
+  <data name="Loading" xml:space="preserve"><value>लोड हुँदैछ…</value></data>
+  <data name="Login_Checking" xml:space="preserve"><value>जाँच हुँदैछ…</value></data>
+  <data name="Login_Email" xml:space="preserve"><value>इमेल</value></data>
+  <data name="Login_EmailRequired" xml:space="preserve"><value>इमेल लेख्नुहोस्।</value></data>
+  <data name="Login_Failed" xml:space="preserve"><value>इमेल वा पासवर्ड मिलेन।</value></data>
+  <data name="Login_Footer" xml:space="preserve"><value>नेपाल सरकार · भौतिक पूर्वाधार तथा यातायात मन्त्रालय</value></data>
+  <data name="Login_Inactive" xml:space="preserve"><value>यो खाता निष्क्रिय गरिएको छ। प्रशासकलाई सम्पर्क गर्नुहोस्।</value></data>
+  <data name="Login_Password" xml:space="preserve"><value>पासवर्ड</value></data>
+  <data name="Login_PasswordRequired" xml:space="preserve"><value>पासवर्ड लेख्नुहोस्।</value></data>
+  <data name="Login_Submit" xml:space="preserve"><value>लगइन गर्नुहोस्</value></data>
+  <data name="Login_Subtitle" xml:space="preserve"><value>कार्यालयको इमेल र पासवर्ड प्रयोग गर्नुहोस्।</value></data>
+  <data name="Login_Title" xml:space="preserve"><value>लगइन</value></data>
+  <data name="Menu" xml:space="preserve"><value>मेनु</value></data>
+  <data name="MoveDown" xml:space="preserve"><value>तल सार्नुहोस्</value></data>
+  <data name="MoveUp" xml:space="preserve"><value>माथि सार्नुहोस्</value></data>
+  <data name="Nav_Account" xml:space="preserve"><value>खाता</value></data>
+  <data name="Nav_Admin" xml:space="preserve"><value>प्रशासन</value></data>
+  <data name="Nav_ChangePassword" xml:space="preserve"><value>पासवर्ड परिवर्तन</value></data>
+  <data name="Nav_Dashboard" xml:space="preserve"><value>ड्यासबोर्ड</value></data>
+  <data name="Nav_DataEntry" xml:space="preserve"><value>दैनिक प्रविष्टि</value></data>
+  <data name="Nav_Items" xml:space="preserve"><value>शीर्षकहरू</value></data>
+  <data name="Nav_Letter" xml:space="preserve"><value>पत्र (तपसिल)</value></data>
+  <data name="Nav_Logout" xml:space="preserve"><value>लगआउट</value></data>
+  <data name="Nav_ProgressExcel" xml:space="preserve"><value>प्रगति एक्सेल</value></data>
+  <data name="Nav_Records" xml:space="preserve"><value>अभिलेखहरू</value></data>
+  <data name="Nav_ReportSettings" xml:space="preserve"><value>प्रतिवेदन सेटिङ</value></data>
+  <data name="Nav_Reports" xml:space="preserve"><value>प्रतिवेदन</value></data>
+  <data name="Nav_Summary" xml:space="preserve"><value>अवधि सारांश</value></data>
+  <data name="Nav_Users" xml:space="preserve"><value>प्रयोगकर्ताहरू</value></data>
+  <data name="NextDay" xml:space="preserve"><value>अर्को दिन</value></data>
+  <data name="No" xml:space="preserve"><value>होइन</value></data>
+  <data name="NotAllowed" xml:space="preserve"><value>तपाईंलाई यसको अनुमति छैन।</value></data>
+  <data name="NotFound" xml:space="preserve"><value>तपाईंले खोजेको पृष्ठ भेटिएन।</value></data>
+  <data name="OfficeName" xml:space="preserve"><value>सवारी परीक्षण कार्यालय, टेकु</value></data>
+  <data name="OfficeSubtitle" xml:space="preserve"><value>दैनिक प्रगति अभिलेख</value></data>
+  <data name="Password_Changed" xml:space="preserve"><value>पासवर्ड परिवर्तन भयो।</value></data>
+  <data name="Password_Confirm" xml:space="preserve"><value>नयाँ पासवर्ड पुन: लेख्नुहोस्</value></data>
+  <data name="Password_Current" xml:space="preserve"><value>हालको पासवर्ड</value></data>
+  <data name="Password_FillAll" xml:space="preserve"><value>सबै विवरण भर्नुहोस्।</value></data>
+  <data name="Password_Mismatch" xml:space="preserve"><value>नयाँ पासवर्डहरू मिलेनन्।</value></data>
+  <data name="Password_New" xml:space="preserve"><value>नयाँ पासवर्ड</value></data>
+  <data name="Password_Submit" xml:space="preserve"><value>पासवर्ड परिवर्तन गर्नुहोस्</value></data>
+  <data name="Password_Subtitle" xml:space="preserve"><value>आफ्नो खाताको नयाँ पासवर्ड राख्नुहोस्।</value></data>
+  <data name="Password_Title" xml:space="preserve"><value>पासवर्ड परिवर्तन</value></data>
+  <data name="PreviousDay" xml:space="preserve"><value>अघिल्लो दिन</value></data>
+  <data name="Print" xml:space="preserve"><value>प्रिन्ट</value></data>
+  <data name="Progress_AlreadyHasData" xml:space="preserve"><value>{0} को अभिलेख डाटाबेसमा पहिले नै छ।</value></data>
+  <data name="Progress_AppendDownload" xml:space="preserve"><value>एक्सेलमा थपेर डाउनलोड गर्नुहोस्</value></data>
+  <data name="Progress_AppendNote" xml:space="preserve"><value>All Data पानाको अन्त्यमा लाइनहरू थपिन्छन्।</value></data>
+  <data name="Progress_AppendSave" xml:space="preserve"><value>एक्सेलमा थपेर सुरक्षित गर्नुहोस्</value></data>
+  <data name="Progress_Appended" xml:space="preserve"><value>एक्सेलमा {0} मिति थपियो।</value></data>
+  <data name="Progress_AppendedDownloaded" xml:space="preserve"><value>{0} मिति थपियो; अद्यावधिक एक्सेल डाउनलोड भयो।</value></data>
+  <data name="Progress_CandidateCount" xml:space="preserve"><value>{0} मिति आयात गर्न सकिन्छ</value></data>
+  <data name="Progress_DownloadsCopy" xml:space="preserve"><value>तपाईंको ब्राउजरले फाइलमै सुरक्षित गर्न सक्दैन, त्यसैले अद्यावधिक प्रति डाउनलोड हुन्छ।</value></data>
+  <data name="Progress_File" xml:space="preserve"><value>फाइल: {0}</value></data>
+  <data name="Progress_ImportAll" xml:space="preserve"><value>सबै आयात गर्नुहोस् ({0})</value></data>
+  <data name="Progress_ImportFailed" xml:space="preserve"><value>{0} मिति आयात हुन सकेन।</value></data>
+  <data name="Progress_ImportHint" xml:space="preserve"><value>यो मिति मात्र आयात गर्न मितिमा क्लिक गर्नुहोस्।</value></data>
+  <data name="Progress_Imported" xml:space="preserve"><value>{0} आयात भयो।</value></data>
+  <data name="Progress_ImportedMany" xml:space="preserve"><value>{0} मिति आयात भयो।</value></data>
+  <data name="Progress_MissingCount" xml:space="preserve"><value>एक्सेलमा {0} मिति छुटेका छन्</value></data>
+  <data name="Progress_NoValues" xml:space="preserve"><value>{0} मा आयात गर्ने कुनै संख्या छैन।</value></data>
+  <data name="Progress_NothingMissing" xml:space="preserve"><value>एक्सेलमा सबै मिति पहिले नै छन्।</value></data>
+  <data name="Progress_NothingToImport" xml:space="preserve"><value>आयात गर्नुपर्ने केही छैन: डाटाबेसमा सबै मिति छन्।</value></data>
+  <data name="Progress_PickAndCheck" xml:space="preserve"><value>एक्सेल छानेर जाँच्नुहोस्</value></data>
+  <data name="Progress_PickExcel" xml:space="preserve"><value>एक्सेल छान्नुहोस्</value></data>
+  <data name="Progress_Subtitle" xml:space="preserve"><value>Progress Records.xlsm र डाटाबेस मिलाउनुहोस्।</value></data>
+  <data name="Progress_Title" xml:space="preserve"><value>प्रगति अभिलेख एक्सेल</value></data>
+  <data name="Progress_ToDatabase" xml:space="preserve"><value>एक्सेल → डाटाबेस</value></data>
+  <data name="Progress_ToDatabaseHint" xml:space="preserve"><value>एक्सेलमा भएका तर यहाँ डाटा नभएका मितिहरू आयात गर्नुहोस्।</value></data>
+  <data name="Progress_ToExcel" xml:space="preserve"><value>डाटाबेस → एक्सेल</value></data>
+  <data name="Progress_ToExcelHint" xml:space="preserve"><value>Progress Records.xlsm छान्नुहोस् — डाटा भएका तर एक्सेलमा अझै नछिरेका मितिहरू देखाउँछ।</value></data>
+  <data name="Progress_WritesBack" xml:space="preserve"><value>छानिएको फाइलमै सुरक्षित हुन्छ।</value></data>
+  <data name="Records_Count" xml:space="preserve"><value>{0} अभिलेख</value></data>
+  <data name="Records_Module" xml:space="preserve"><value>शीर्षक</value></data>
+  <data name="Records_None" xml:space="preserve"><value>यस अवधिमा कुनै अभिलेख छैन।</value></data>
+  <data name="Records_Subtitle" xml:space="preserve"><value>शीर्षक र मिति अनुसार अभिलेख हेर्नुहोस् र एक्सेलमा निकाल्नुहोस्।</value></data>
+  <data name="Records_Title" xml:space="preserve"><value>अभिलेखहरू</value></data>
+  <data name="Refresh" xml:space="preserve"><value>पुन: ल्याउनुहोस्</value></data>
+  <data name="Report_AddLine" xml:space="preserve"><value>लाइन थप्नुहोस्</value></data>
+  <data name="Report_Default" xml:space="preserve"><value>पूर्वनिर्धारित फर्काउनुहोस्</value></data>
+  <data name="Report_Hidden" xml:space="preserve"><value>लुकाइएको — देखाउन क्लिक गर्नुहोस्</value></data>
+  <data name="Report_Hint" xml:space="preserve"><value>प्रत्येक लाइनमा नयाँ र नवीकरण अन्तर्गत जोडिने विवरण छान्नुहोस्। लुकाइएका लाइन देखिँदैनन् र क्रमसंख्या मिलाइन्छ।</value></data>
+  <data name="Report_LineName" xml:space="preserve"><value>लाइनको नाम (छापिने)</value></data>
+  <data name="Report_Lines" xml:space="preserve"><value>लाइनहरू</value></data>
+  <data name="Report_NabikaranFrom" xml:space="preserve"><value>नवीकरण = यिनको जोड</value></data>
+  <data name="Report_NameRequired" xml:space="preserve"><value>प्रत्येक लाइनको नाम चाहिन्छ।</value></data>
+  <data name="Report_NayaFrom" xml:space="preserve"><value>नयाँ = यिनको जोड</value></data>
+  <data name="Report_NoLines" xml:space="preserve"><value>अहिलेसम्म कुनै लाइन छैन। थप्नुहोस्, वा पूर्वनिर्धारित फर्काउनुहोस्।</value></data>
+  <data name="Report_Preview" xml:space="preserve"><value>पूर्वावलोकन</value></data>
+  <data name="Report_PreviewHint" xml:space="preserve"><value>आजको संख्यासहित ({0})।</value></data>
+  <data name="Report_Save" xml:space="preserve"><value>सेटिङ सुरक्षित गर्नुहोस्</value></data>
+  <data name="Report_Saved" xml:space="preserve"><value>प्रतिवेदन सेटिङ सुरक्षित भयो।</value></data>
+  <data name="Report_Shown" xml:space="preserve"><value>देखिने — लुकाउन क्लिक गर्नुहोस्</value></data>
+  <data name="Report_Subtitle" xml:space="preserve"><value>पत्र र सारांशमा कुन लाइन, कुन क्रममा, र प्रत्येकमा के-के जोडिने।</value></data>
+  <data name="Report_Title" xml:space="preserve"><value>प्रतिवेदन सेटिङ (तपसिल)</value></data>
+  <data name="Report_Unsaved" xml:space="preserve"><value>सुरक्षित नगरिएका परिवर्तन छन्।</value></data>
+  <data name="Role_Admin" xml:space="preserve"><value>प्रशासक</value></data>
+  <data name="Role_User" xml:space="preserve"><value>प्रयोगकर्ता</value></data>
+  <data name="Search" xml:space="preserve"><value>खोज्नुहोस्</value></data>
+  <data name="Submit" xml:space="preserve"><value>पेश गर्नुहोस्</value></data>
+  <data name="Summary_NoPrevious" xml:space="preserve"><value>अघिल्लो कुनै दिनको अभिलेख छैन।</value></data>
+  <data name="Summary_Subtitle" xml:space="preserve"><value>कुनै पनि अवधिको तपसिल जम्मा।</value></data>
+  <data name="Summary_Title" xml:space="preserve"><value>अवधि सारांश</value></data>
+  <data name="Summary_WithPrevious" xml:space="preserve"><value>अघिल्लो दिन + आजको एक्सेल</value></data>
+  <data name="Summary_WithPreviousHint" xml:space="preserve"><value>अघिल्लो दिनको तपसिल माथि, ४ लाइन खाली छोडेर आजको तपसिल तल — एउटै एक्सेलमा।</value></data>
+  <data name="SwitchLanguage" xml:space="preserve"><value>EN</value></data>
+  <data name="ThisMonth" xml:space="preserve"><value>यो महिना</value></data>
+  <data name="To" xml:space="preserve"><value>सम्म</value></data>
+  <data name="Today" xml:space="preserve"><value>आज</value></data>
+  <data name="Update" xml:space="preserve"><value>अद्यावधिक गर्नुहोस्</value></data>
+  <data name="Users_Active" xml:space="preserve"><value>खाता सक्रिय</value></data>
+  <data name="Users_ActiveShort" xml:space="preserve"><value>सक्रिय</value></data>
+  <data name="Users_Add" xml:space="preserve"><value>प्रयोगकर्ता थप्नुहोस्</value></data>
+  <data name="Users_AdminAll" xml:space="preserve"><value>प्रशासकलाई सबै शीर्षकको पहुँच हुन्छ।</value></data>
+  <data name="Users_AllModules" xml:space="preserve"><value>सबै शीर्षक</value></data>
+  <data name="Users_CanPrint" xml:space="preserve"><value>पत्र प्रिन्ट गर्न सक्ने</value></data>
+  <data name="Users_ClearAll" xml:space="preserve"><value>सबै हटाउनुहोस्</value></data>
+  <data name="Users_Created" xml:space="preserve"><value>प्रयोगकर्ता सिर्जना भयो।</value></data>
+  <data name="Users_Designation" xml:space="preserve"><value>पद</value></data>
+  <data name="Users_Edit" xml:space="preserve"><value>प्रयोगकर्ता सम्पादन</value></data>
+  <data name="Users_Email" xml:space="preserve"><value>इमेल</value></data>
+  <data name="Users_FillRequired" xml:space="preserve"><value>नाम, इमेल र पद भर्नुहोस्।</value></data>
+  <data name="Users_FullName" xml:space="preserve"><value>पूरा नाम</value></data>
+  <data name="Users_Inactive" xml:space="preserve"><value>निष्क्रिय</value></data>
+  <data name="Users_Letter" xml:space="preserve"><value>पत्र</value></data>
+  <data name="Users_List" xml:space="preserve"><value>सबै प्रयोगकर्ता</value></data>
+  <data name="Users_Modules" xml:space="preserve"><value>शीर्षकहरू</value></data>
+  <data name="Users_ModulesHint" xml:space="preserve"><value>यो प्रयोगकर्ताले डाटा प्रविष्ट गर्न सक्ने शीर्षकहरू।</value></data>
+  <data name="Users_NewPasswordOptional" xml:space="preserve"><value>नयाँ पासवर्ड (परिवर्तन नगर्ने भए खाली छोड्नुहोस्)</value></data>
+  <data name="Users_NoModules" xml:space="preserve"><value>कुनै शीर्षक छैन</value></data>
+  <data name="Users_None" xml:space="preserve"><value>कुनै प्रयोगकर्ता भेटिएन।</value></data>
+  <data name="Users_Password" xml:space="preserve"><value>पासवर्ड</value></data>
+  <data name="Users_PasswordHint" xml:space="preserve"><value>कम्तिमा ६ अक्षर</value></data>
+  <data name="Users_PasswordRequired" xml:space="preserve"><value>नयाँ प्रयोगकर्ताको लागि पासवर्ड आवश्यक छ।</value></data>
+  <data name="Users_Role" xml:space="preserve"><value>भूमिका</value></data>
+  <data name="Users_SelectAll" xml:space="preserve"><value>सबै छान्नुहोस्</value></data>
+  <data name="Users_SomeModules" xml:space="preserve"><value>{1} मध्ये {0} शीर्षक</value></data>
+  <data name="Users_Status" xml:space="preserve"><value>स्थिति</value></data>
+  <data name="Users_Subtitle" xml:space="preserve"><value>खाता, भूमिका र शीर्षक अनुमति।</value></data>
+  <data name="Users_Title" xml:space="preserve"><value>प्रयोगकर्ताहरू</value></data>
+  <data name="Users_Updated" xml:space="preserve"><value>प्रयोगकर्ता अद्यावधिक भयो।</value></data>
+  <data name="View" xml:space="preserve"><value>हेर्नुहोस्</value></data>
+  <data name="Working" xml:space="preserve"><value>कृपया पर्खनुहोस्…</value></data>
+  <data name="Yes" xml:space="preserve"><value>हो</value></data>
+</root>

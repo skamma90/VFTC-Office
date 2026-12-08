@@ -1,0 +1,28 @@
+@* A module's total for the day, with its parts. Clicking opens the module's records. *@
+@inject AppText T
+
+<a class="kpi-card" href="@Module.RecordsUrl" style="--kpi:@Module.Color" title="@T["Kpi_OpenRecords"]">
+    <div class="kpi-top">
+        <span class="kpi-title">@T.ModuleShort(Module)</span>
+        <span class="kpi-icon"><MudIcon Icon="@Module.IconSvg" Size="Size.Small" /></span>
+    </div>
+    <div class="kpi-value">@T.Num(Totals.Total)</div>
+    <div class="kpi-parts">
+        @if (Module.Fields.Count > 1)
+        {
+            @foreach (var f in Module.Fields)
+            {
+                <span>@T.ColumnLabel(Module, f): <b>@T.Num(Totals.Get(f.Key))</b></span>
+            }
+        }
+        else
+        {
+            <span>@T["Kpi_Entries", T.Num(Totals.Records)]</span>
+        }
+    </div>
+</a>
+
+@code {
+    [Parameter, EditorRequired] public ModuleDefinition Module { get; set; } = default!;
+    [Parameter, EditorRequired] public ModuleTotal Totals { get; set; } = default!;
+}

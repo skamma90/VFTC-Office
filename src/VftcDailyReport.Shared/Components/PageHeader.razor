@@ -1,0 +1,25 @@
+@* Title block at the top of each page, with room for actions on the right. *@
+<div class="page-header no-print">
+    <div class="page-header-icon" style="@(Color is null ? null : $"background:{Color}1a;color:{Color}")">
+        <MudIcon Icon="@Icon" />
+    </div>
+    <div class="page-header-text">
+        <h1>@Title</h1>
+        @if (!string.IsNullOrEmpty(Subtitle))
+        {
+            <p>@Subtitle</p>
+        }
+    </div>
+    @if (Actions is not null)
+    {
+        <div class="page-header-actions">@Actions</div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public string Icon { get; set; } = Icons.Material.Filled.Article;
+    [Parameter] public string? Color { get; set; }
+    [Parameter] public RenderFragment? Actions { get; set; }
+}

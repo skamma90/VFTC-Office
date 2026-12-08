@@ -1,0 +1,155 @@
+@page "/letter"
+@inherits AppPageBase
+@inject IEntryService Entries
+@inject IOfficeDateService OfficeDate
+@inject IFileHost Files
+
+<PageTitle>@T["Nav_Letter"] · @T["OfficeName"]</PageTitle>
+
+@if (CurrentUser?.MayPrintLetter != true)
+{
+    <NotAllowed />
+}
+else
+{
+    <PageHeader Title="@T["Letter_Title"]" Subtitle="@T["Letter_Subtitle"]" Icon="@Icons.Material.Filled.Description">
+        <Actions>
+            <BsDateField Value="_day" ValueChanged="SetDayAsync" Max="OfficeDates.Today" Label="@T["Letter_DataDay"]" Class="letter-day" />
+            <MudButton Variant="Variant.Outlined" OnClick="LoadAsync" Disabled="_loading" StartIcon="@Icons.Material.Filled.Refresh">@T["Letter_Reload"]</MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Success" OnClick="DownloadAsync" StartIcon="@Icons.Material.Filled.FileDownload">@T["DownloadExcel"]</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Files.PrintAsync" StartIcon="@Icons.Material.Filled.Print">@T["Print"]</MudButton>
+        </Actions>
+    </PageHeader>
+
+    @if (_loading)
+    {
+        <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="mb-2 no-print" />
+    }
+    <MudAlert Severity="Severity.Info" Dense="true" Class="mb-3 no-print">@T["Letter_EditHint"]</MudAlert>
+
+    @* The letter is the official format, so it is always in Nepali. *@
+    <div class="letter-stage">
+        <div id="printable-letter" class="letter-page">
+            <img class="letterhead" src="_content/VftcDailyReport.Shared/img/letterhead.png" alt="सवारी परीक्षण कार्यालय — पत्र शीर्ष" />
+
+            <div class="letter-dates">
+                <div>
+                    <span>मिति:</span>
+                    <input class="inline-edit" @bind="_miti" />
+                </div>
+                <div>
+                    <span>ने.सं.:</span>
+                    <input class="inline-edit" @bind="_neSambat" placeholder="@(_sambatLoading ? "ल्याइँदैछ…" : "")" />
+                    <button type="button" class="no-print icon-mini" title="नेपाल संवत पुन: ल्याउनुहोस्" @onclick="() => LoadSambatAsync(true)">
+                        <MudIcon Icon="@Icons.Material.Filled.Refresh" Size="Size.Small" />
+                    </button>
+                </div>
+            </div>
+
+            <div class="letter-to">
+                <div>श्री यातायात व्यवस्था विभाग,</div>
+                <div>प्रशासन, योजना, अनुगमन तथा मूल्याङ्कन शाखा,</div>
+                <div>मीनभवन, काठमाडौँ ।</div>
+            </div>
+
+            <div class="letter-subject">विषयः- विवरण उपलब्ध गराइएको सम्बन्धमा ।</div>
+
+            <div class="letter-body">
+                उपरोक्त सम्बन्धमा तहाँ विभागको पत्रानुसार माग भएबमोजिम यस कार्यालयको दैनिक प्रगति विवरण तपसिल बमोजिम
+                रहेको ब्यहोरा आदेशानुसार अनुरोध छ ।
+            </div>
+
+            <div class="letter-table">
+                <div class="letter-tapasil-label">तपसिलः</div>
+                <TapasilTable Rows="_rows" EditableNames="true">
+                    <TitleContent>
+                        <input class="inline-edit w-office" @bind="_officeName" />
+                        <span> मिति </span>
+                        <input class="inline-edit w-date" @bind="_miti" />
+                        <input class="inline-edit w-note" @bind="_timeNote" />
+                    </TitleContent>
+                </TapasilTable>
+            </div>
+
+            <div class="letter-sign">
+                <div class="sign-space"></div>
+                <input class="inline-edit sign-name" @bind="_signerName" />
+                <input class="inline-edit sign-title" @bind="_signerDesignation" />
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private DateOnly _day = OfficeDates.Today;
+    private TotalsSummary _totals = new();
+    private List<TapasilRow> _rows = [];
+    private string _miti = OfficeDates.Bs(OfficeDates.Today);
+    private string _neSambat = "";
+    private string _officeName = Tapasil.OfficeName + ",";
+    private string _timeNote = "(दिउँसो १:३० सम्म)";
+    private string _signerName = "निर्मला खनाल दाहाल";
+    private string _signerDesignation = "शाखा अधिकृत";
+    private bool _loading, _sambatLoading;
+
+    /// <summary>The admin changed the report lines: redraw with the new setup (names typed here start over).</summary>
+    protected override Task OnSetupChangedAsync()
+    {
+        _rows = Tapasil.Build(_totals, Catalog.TapasilLines);
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (CurrentUser?.MayPrintLetter != true) return;
+        await Task.WhenAll(LoadAsync(), LoadSambatAsync(false));
+    }
+
+    private async Task SetDayAsync(DateOnly? day)
+    {
+        if (day is not { } d) return;
+        _day = d;
+        _miti = OfficeDates.Bs(d);
+        // नेपाल संवत can only be looked up for today; for another day it is typed in.
+        if (d != OfficeDates.Today) _neSambat = "";
+        await LoadAsync();
+        if (d == OfficeDates.Today) await LoadSambatAsync(false);
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        await RunAsync(async () =>
+        {
+            _totals = await Entries.GetTotalsAsync(_day, _day);
+            _rows = Tapasil.Build(_totals, Catalog.TapasilLines);
+        });
+        _loading = false;
+    }
+
+    private async Task LoadSambatAsync(bool refresh)
+    {
+        if (_day != OfficeDates.Today) return;
+        _sambatLoading = true;
+        try
+        {
+            var info = await OfficeDate.GetTodayAsync(refresh);
+            _miti = info.Miti;
+            if (!string.IsNullOrEmpty(info.NepalSambat)) _neSambat = info.NepalSambat;
+            else if (refresh) Info(T["Letter_SambatUnavailable"]);
+        }
+        catch
+        {
+            // Not essential: it can be typed in.
+        }
+        _sambatLoading = false;
+    }
+
+    private Task DownloadAsync() => RunAsync(async () =>
+    {
+        var title = $"{_officeName} मिति {_miti} ने.सं. {_neSambat} {_timeNote}".Replace("  ", " ");
+        var bytes = TapasilExcel.Build([new TapasilExcel.Block(title, _rows)]);
+        await Files.SaveAsync(TapasilExcel.SafeFileName($"letter-tapasil-{_miti}.xlsx"), bytes, ContentTypes.Xlsx);
+    });
+}

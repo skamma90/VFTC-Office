@@ -1,0 +1,183 @@
+@page "/admin/report-settings"
+@inherits AppPageBase
+@inject ICatalogService CatalogService
+@inject IEntryService Entries
+
+<PageTitle>@T["Nav_ReportSettings"] · @T["OfficeName"]</PageTitle>
+
+@if (!IsAdmin)
+{
+    <NotAllowed />
+}
+else
+{
+    <PageHeader Title="@T["Report_Title"]" Subtitle="@T["Report_Subtitle"]" Icon="@Icons.Material.Filled.Tune" Color="#0e7490">
+        <Actions>
+            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.RestartAlt" OnClick="ResetToDefault">@T["Report_Default"]</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Save" OnClick="SaveAsync"
+                       Disabled="@(_busy || !_dirty)">@(_busy ? T["Working"] : T["Report_Save"])</MudButton>
+        </Actions>
+    </PageHeader>
+
+    @if (_dirty)
+    {
+        <MudAlert Severity="Severity.Warning" Dense="true" Class="mb-3">@T["Report_Unsaved"]</MudAlert>
+    }
+
+    <MudGrid Spacing="3">
+        <MudItem xs="12" lg="7">
+            <MudPaper Class="pa-4 panel" Elevation="0">
+                <div class="panel-title">
+                    <MudIcon Icon="@Icons.Material.Filled.ViewList" Color="Color.Primary" />
+                    <span>@T["Report_Lines"]</span>
+                    <MudSpacer />
+                    <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Add" OnClick="AddLine">@T["Report_AddLine"]</MudButton>
+                </div>
+                <MudText Typo="Typo.caption" Class="muted d-block mb-3">@T["Report_Hint"]</MudText>
+
+                @for (var i = 0; i < _lines.Count; i++)
+                {
+                    var line = _lines[i];
+                    var index = i;
+                    <div class="@($"report-line {(line.IsVisible ? "" : "item-row-off")}")">
+                        <div class="report-line-head">
+                            <span class="report-line-sn">@(line.IsVisible ? OfficeDates.Np(SnOf(index)) : "–")</span>
+                            <MudTextField T="string" Value="line.Name" ValueChanged="v => { line.Name = v; Changed(); }"
+                                          Label="@T["Report_LineName"]" Variant="Variant.Outlined" Margin="Margin.Dense" Class="flex-grow-1" />
+                            <MudTooltip Text="@(line.IsVisible ? T["Report_Shown"] : T["Report_Hidden"])">
+                                <MudIconButton Icon="@(line.IsVisible ? Icons.Material.Filled.Visibility : Icons.Material.Filled.VisibilityOff)"
+                                               Color="@(line.IsVisible ? Color.Success : Color.Default)"
+                                               OnClick="() => { line.IsVisible = !line.IsVisible; Changed(); }" />
+                            </MudTooltip>
+                            <MudIconButton Icon="@Icons.Material.Filled.ArrowUpward" Size="Size.Small" Disabled="index == 0"
+                                           OnClick="() => Move(index, -1)" aria-label="@T["MoveUp"]" />
+                            <MudIconButton Icon="@Icons.Material.Filled.ArrowDownward" Size="Size.Small" Disabled="index == _lines.Count - 1"
+                                           OnClick="() => Move(index, 1)" aria-label="@T["MoveDown"]" />
+                            <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" Color="Color.Error"
+                                           OnClick="() => { _lines.RemoveAt(index); Changed(); }" aria-label="@T["Delete"]" />
+                        </div>
+                        <MudGrid Spacing="2">
+                            <MudItem xs="12" sm="6">
+                                <MudSelect T="string" MultiSelection="true" Label="@T["Report_NayaFrom"]" Variant="Variant.Outlined" Dense="true"
+                                           SelectedValues="line.NayaSources" SelectedValuesChanged="v => { line.NayaSources = v.ToList(); Changed(); }"
+                                           ToStringFunc="SourceLabel" MultiSelectionTextFunc="@(list => Joined(list))">
+                                    @SourceOptions
+                                </MudSelect>
+                            </MudItem>
+                            <MudItem xs="12" sm="6">
+                                <MudSelect T="string" MultiSelection="true" Label="@T["Report_NabikaranFrom"]" Variant="Variant.Outlined" Dense="true"
+                                           SelectedValues="line.NabikaranSources" SelectedValuesChanged="v => { line.NabikaranSources = v.ToList(); Changed(); }"
+                                           ToStringFunc="SourceLabel" MultiSelectionTextFunc="@(list => Joined(list))">
+                                    @SourceOptions
+                                </MudSelect>
+                            </MudItem>
+                        </MudGrid>
+                    </div>
+                }
+                @if (_lines.Count == 0)
+                {
+                    <MudText Class="muted">@T["Report_NoLines"]</MudText>
+                }
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" lg="5">
+            <MudPaper Class="pa-4 panel report-preview" Elevation="0">
+                <div class="panel-title">
+                    <MudIcon Icon="@Icons.Material.Filled.Preview" Color="Color.Primary" />
+                    <span>@T["Report_Preview"]</span>
+                </div>
+                <MudText Typo="Typo.caption" Class="muted d-block mb-2">@T["Report_PreviewHint", T.DateLong(OfficeDates.Today)]</MudText>
+                <TapasilTable Rows="Tapasil.Build(_totals, _lines)" Title="@($"{Tapasil.OfficeName}, मिति {OfficeDates.Bs(OfficeDates.Today)}")" />
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}
+
+@code {
+    private List<TapasilLine> _lines = [];
+    private TotalsSummary _totals = new();
+    private bool _busy, _dirty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!IsAdmin) return;
+        LoadFromCatalog();
+        await RunAsync(async () => _totals = await Entries.GetTotalsAsync(OfficeDates.Today, OfficeDates.Today));
+    }
+
+    /// <summary>Someone else saved the setup: take it, unless there are unsaved changes here.</summary>
+    protected override Task OnSetupChangedAsync()
+    {
+        if (!_dirty) LoadFromCatalog();
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private void LoadFromCatalog()
+    {
+        _lines = Catalog.TapasilLines.Select(l => l.Clone()).ToList();
+        _dirty = false;
+    }
+
+    private void Changed() => _dirty = true;
+
+    /// <summary>The serial number a line gets: hidden lines are skipped.</summary>
+    private int SnOf(int index) => _lines.Take(index + 1).Count(l => l.IsVisible);
+
+    private void AddLine()
+    {
+        _lines.Add(new TapasilLine { Name = "" });
+        Changed();
+    }
+
+    private void Move(int index, int delta)
+    {
+        (_lines[index], _lines[index + delta]) = (_lines[index + delta], _lines[index]);
+        Changed();
+    }
+
+    private void ResetToDefault()
+    {
+        _lines = Tapasil.DefaultLines();
+        Changed();
+    }
+
+    private async Task SaveAsync()
+    {
+        _busy = true;
+        if (await RunAsync(async () =>
+            {
+                await CatalogService.SaveTapasilLinesAsync(_lines);
+                await Catalog.LoadAsync();
+            }, T["Report_Saved"]))
+        {
+            LoadFromCatalog();
+        }
+        _busy = false;
+    }
+
+    /// <summary>Every field of every item, as "Item · Field".</summary>
+    private RenderFragment SourceOptions => __builder =>
+    {
+        foreach (var m in Items.Everything)
+        {
+            foreach (var f in m.AllFields)
+            {
+                var value = TapasilLine.Source(m.Key, f.Key);
+                <MudSelectItem T="string" Value="value">@SourceLabel(value)</MudSelectItem>
+            }
+        }
+    };
+
+    private string SourceLabel(string? source)
+    {
+        if (source is null) return "";
+        var (item, field) = TapasilLine.Parse(source);
+        if (Items.Find(item) is not { } m) return source;
+        var f = m.AllFields.FirstOrDefault(x => x.Key == field);
+        return f is null ? source : $"{T.ModuleShort(m)} · {T.FieldLabel(m, f)}";
+    }
+
+    private string Joined(IReadOnlyList<string> values) => values.Count == 0 ? "" : string.Join(" + ", values.Select(SourceLabel));
+}

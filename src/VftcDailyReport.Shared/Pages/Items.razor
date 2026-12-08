@@ -1,0 +1,247 @@
+@page "/admin/items"
+@inherits AppPageBase
+@inject ICatalogService CatalogService
+@inject IDialogService Dialogs
+
+<PageTitle>@T["Nav_Items"] · @T["OfficeName"]</PageTitle>
+
+@if (!IsAdmin)
+{
+    <NotAllowed />
+}
+else
+{
+    <PageHeader Title="@T["Items_Title"]" Subtitle="@T["Items_Subtitle"]" Icon="@Icons.Material.Filled.Category" Color="#7e22ce">
+        <Actions>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="New">@T["Items_Add"]</MudButton>
+        </Actions>
+    </PageHeader>
+
+    <MudGrid Spacing="3">
+        @* ── The list, in menu order ── *@
+        <MudItem xs="12" lg="5">
+            <MudPaper Class="pa-4 panel" Elevation="0">
+                <div class="panel-title">
+                    <MudIcon Icon="@Icons.Material.Filled.FormatListNumbered" Color="Color.Primary" />
+                    <span>@T["Items_List"]</span>
+                </div>
+                <MudText Typo="Typo.caption" Class="muted d-block mb-2">@T["Items_OrderHint"]</MudText>
+                <div class="item-list">
+                    @for (var i = 0; i < Items.Everything.Count; i++)
+                    {
+                        var m = Items.Everything[i];
+                        var index = i;
+                        <div class="@($"item-row {(m.Id == _form.Id ? "item-row-selected" : "")} {(m.IsActive ? "" : "item-row-off")}")">
+                            <span class="item-row-icon" style="@($"background:{m.Color}1a;color:{m.Color}")"><MudIcon Icon="@m.IconSvg" Size="Size.Small" /></span>
+                            <button type="button" class="item-row-name" @onclick="() => Edit(m)">
+                                <b>@T.ModuleShort(m)</b>
+                                <small>@string.Join(" · ", m.Fields.Select(f => T.FieldLabel(m, f)))</small>
+                            </button>
+                            @if (!m.IsActive)
+                            {
+                                <MudChip T="string" Size="Size.Small" Color="Color.Default">@T["Users_Inactive"]</MudChip>
+                            }
+                            <MudIconButton Icon="@Icons.Material.Filled.ArrowUpward" Size="Size.Small" Disabled="@(index == 0 || _busy)"
+                                           OnClick="() => MoveAsync(index, -1)" aria-label="@T["MoveUp"]" />
+                            <MudIconButton Icon="@Icons.Material.Filled.ArrowDownward" Size="Size.Small" Disabled="@(index == Items.Everything.Count - 1 || _busy)"
+                                           OnClick="() => MoveAsync(index, 1)" aria-label="@T["MoveDown"]" />
+                        </div>
+                    }
+                </div>
+            </MudPaper>
+        </MudItem>
+
+        @* ── The form ── *@
+        <MudItem xs="12" lg="7">
+            <MudPaper Class="@($"pa-4 panel {(_form.Id == 0 ? "" : "panel-editing")}")" Elevation="0">
+                <div class="panel-title">
+                    <MudIcon Icon="@(_form.Id == 0 ? Icons.Material.Filled.AddBox : Icons.Material.Filled.Edit)"
+                             Color="@(_form.Id == 0 ? Color.Primary : Color.Warning)" />
+                    <span>@(_form.Id == 0 ? T["Items_Add"] : T["Items_Edit"])</span>
+                    @if (_form.Id != 0)
+                    {
+                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@T["Items_Key"]: @_form.Key</MudChip>
+                    }
+                </div>
+
+                <MudGrid Spacing="2">
+                    <MudItem xs="12" sm="6">
+                        <MudTextField @bind-Value="_form.NameNe" Label="@(T["Items_NameNe"] + " *")" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6">
+                        <MudTextField @bind-Value="_form.NameEn" Label="@T["Items_NameEn"]" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6">
+                        <MudTextField @bind-Value="_form.ShortNe" Label="@T["Items_ShortNe"]" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                      HelperText="@T["Items_ShortHint"]" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6">
+                        <MudTextField @bind-Value="_form.ShortEn" Label="@T["Items_ShortEn"]" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6">
+                        <MudTextField @bind-Value="_form.HintNe" Label="@T["Items_HintNe"]" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6">
+                        <MudTextField @bind-Value="_form.HintEn" Label="@T["Items_HintEn"]" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                    </MudItem>
+                    @if (_form.Id == 0)
+                    {
+                        <MudItem xs="12" sm="6">
+                            <MudTextField @bind-Value="_form.Key" Label="@T["Items_Key"]" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                          HelperText="@T["Items_KeyHint"]" />
+                        </MudItem>
+                    }
+                    <MudItem xs="12" sm="6">
+                        <MudSelect T="string" @bind-Value="_form.Icon" Label="@T["Items_Icon"]" Variant="Variant.Outlined" Dense="true"
+                                   AdornmentIcon="@ItemIcons.Svg(_form.Icon)" Adornment="Adornment.Start">
+                            @foreach (var (name, svg) in ItemIcons.All)
+                            {
+                                <MudSelectItem T="string" Value="name">
+                                    <div class="d-flex align-center gap-2"><MudIcon Icon="@svg" Size="Size.Small" /> @name</div>
+                                </MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudText Typo="Typo.caption" Class="muted">@T["Items_Color"]</MudText>
+                        <div class="color-swatches">
+                            @foreach (var c in ItemIcons.Colors)
+                            {
+                                var color = c;
+                                <button type="button" class="@($"swatch {(_form.Color == color ? "swatch-on" : "")}")" style="background:@color"
+                                        @onclick="() => _form.Color = color" aria-label="@color"></button>
+                            }
+                        </div>
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="4">
+                            <MudSwitch T="bool" @bind-Value="_form.IsActive" Color="Color.Success" Label="@T["Items_Active"]" />
+                            <MudSwitch T="bool" @bind-Value="_form.IsCurrency" Color="Color.Primary" Label="@T["Items_Currency"]" />
+                            <MudSwitch T="bool" @bind-Value="_form.AtLeastOneField" Color="Color.Primary" Label="@T["Items_AtLeastOne"]" />
+                        </MudStack>
+                    </MudItem>
+                </MudGrid>
+
+                @* ── Fields ── *@
+                <div class="panel-title mt-4">
+                    <MudIcon Icon="@Icons.Material.Filled.Numbers" Color="Color.Primary" />
+                    <span>@T["Items_Fields"]</span>
+                    <MudSpacer />
+                    <MudButton Size="Size.Small" Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Add" OnClick="AddField">@T["Items_AddField"]</MudButton>
+                </div>
+                <MudText Typo="Typo.caption" Class="muted d-block mb-2">@T["Items_FieldsHint"]</MudText>
+                <div class="field-editor">
+                    @for (var i = 0; i < _form.Fields.Count; i++)
+                    {
+                        var f = _form.Fields[i];
+                        var index = i;
+                        <div class="@($"field-editor-row {(f.IsActive ? "" : "item-row-off")}")">
+                            <MudTextField @bind-Value="f.LabelNe" Label="@(T["Items_FieldNe"] + " *")" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                            <MudTextField @bind-Value="f.LabelEn" Label="@T["Items_FieldEn"]" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                            <div class="field-editor-flags">
+                                @if (!_form.AtLeastOneField)
+                                {
+                                    <MudCheckBox T="bool" @bind-Value="f.Required" Label="@T["Items_Required"]" Dense="true" Size="Size.Small" />
+                                }
+                                @if (f.Id != 0)
+                                {
+                                    <MudCheckBox T="bool" @bind-Value="f.IsActive" Label="@T["Items_FieldActive"]" Dense="true" Size="Size.Small" />
+                                }
+                            </div>
+                            <div class="field-editor-actions">
+                                <MudIconButton Icon="@Icons.Material.Filled.ArrowUpward" Size="Size.Small" Disabled="index == 0"
+                                               OnClick="() => MoveField(index, -1)" aria-label="@T["MoveUp"]" />
+                                <MudIconButton Icon="@Icons.Material.Filled.ArrowDownward" Size="Size.Small" Disabled="index == _form.Fields.Count - 1"
+                                               OnClick="() => MoveField(index, 1)" aria-label="@T["MoveDown"]" />
+                                <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small" Color="Color.Error"
+                                               OnClick="() => _form.Fields.RemoveAt(index)" aria-label="@T["Delete"]" />
+                            </div>
+                        </div>
+                    }
+                </div>
+                @if (_form.Id != 0)
+                {
+                    <MudText Typo="Typo.caption" Class="muted d-block mt-1">@T["Items_RemoveFieldHint"]</MudText>
+                }
+
+                <MudStack Row="true" Spacing="2" Class="mt-4">
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAsync" Disabled="_busy"
+                               StartIcon="@Icons.Material.Filled.Save">@(_busy ? T["Working"] : _form.Id == 0 ? T["Create"] : T["Update"])</MudButton>
+                    @if (_form.Id != 0)
+                    {
+                        <MudButton Variant="Variant.Outlined" OnClick="New">@T["Cancel"]</MudButton>
+                        <MudSpacer />
+                        <MudButton Variant="Variant.Text" Color="Color.Error" OnClick="DeleteAsync" Disabled="_busy"
+                                   StartIcon="@Icons.Material.Filled.Delete">@T["Delete"]</MudButton>
+                    }
+                </MudStack>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}
+
+@code {
+    private ItemEditModel _form = new();
+    private bool _busy;
+
+    private void New() => _form = new ItemEditModel();
+
+    private void Edit(ModuleDefinition m) => _form = ItemEditModel.From(m);
+
+    private void AddField() => _form.Fields.Add(new FieldEditModel());
+
+    private void MoveField(int index, int delta)
+    {
+        var f = _form.Fields[index];
+        _form.Fields.RemoveAt(index);
+        _form.Fields.Insert(index + delta, f);
+    }
+
+    private async Task SaveAsync()
+    {
+        _busy = true;
+        var isNew = _form.Id == 0;
+        ModuleDefinition? saved = null;
+        if (await RunAsync(async () =>
+            {
+                saved = await CatalogService.SaveItemAsync(_form);
+                await Catalog.LoadAsync();
+            }, isNew ? T["Items_Created"] : T["Items_Updated"]) && saved is not null)
+        {
+            _form = ItemEditModel.From(Items.Find(saved.Id) ?? saved);
+            if (isNew) Info(T["Items_GrantHint"]);
+        }
+        _busy = false;
+    }
+
+    private async Task MoveAsync(int index, int delta)
+    {
+        var ids = Items.Everything.Select(m => m.Id).ToList();
+        (ids[index], ids[index + delta]) = (ids[index + delta], ids[index]);
+        _busy = true;
+        await RunAsync(async () =>
+        {
+            await CatalogService.ReorderItemsAsync(ids);
+            await Catalog.LoadAsync();
+        });
+        _busy = false;
+    }
+
+    private async Task DeleteAsync()
+    {
+        var name = _form.NameNe;
+        var confirmed = await Dialogs.ShowMessageBoxAsync(T["Items_DeleteTitle"], T["Items_DeleteConfirm", name],
+            yesText: T["Delete"], cancelText: T["Cancel"]);
+        if (confirmed != true) return;
+        _busy = true;
+        if (await RunAsync(async () =>
+            {
+                await CatalogService.DeleteItemAsync(_form.Id);
+                await Catalog.LoadAsync();
+            }, T["Items_Deleted"]))
+        {
+            New();
+        }
+        _busy = false;
+    }
+}

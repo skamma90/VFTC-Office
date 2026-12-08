@@ -1,0 +1,42 @@
+@* A Bikram Sambat date box (NepaliTools' picker) bound to an AD DateOnly, which is what the app stores. *@
+
+<NepaliDatePicker Value="_bs" ValueChanged="OnChangedAsync" Label="@Label" MinDate="_min" MaxDate="_max"
+                  Disabled="Disabled" Required="Required" HelperText="@HelperText" Class="@Class" />
+
+@code {
+    [Parameter] public DateOnly? Value { get; set; }
+    [Parameter] public EventCallback<DateOnly?> ValueChanged { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? HelperText { get; set; }
+    [Parameter] public DateOnly? Min { get; set; }
+    [Parameter] public DateOnly? Max { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public bool Required { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    private NepaliDate? _bs, _min, _max;
+
+    protected override void OnParametersSet()
+    {
+        _bs = ToBs(Value);
+        _min = ToBs(Min);
+        _max = ToBs(Max);
+    }
+
+    private static NepaliDate? ToBs(DateOnly? date)
+    {
+        if (date is not { } d) return null;
+        try { return d.ToNepaliDate(); } catch { return null; }
+    }
+
+    private async Task OnChangedAsync(NepaliDate? value)
+    {
+        _bs = value;
+        DateOnly? ad = null;
+        if (value is { } v)
+        {
+            try { ad = v.ToDateOnly(); } catch { ad = null; }
+        }
+        await ValueChanged.InvokeAsync(ad);
+    }
+}

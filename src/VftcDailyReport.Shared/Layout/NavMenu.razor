@@ -1,0 +1,67 @@
+@* The side menu: one place for every feature, grouped by what people do. *@
+@implements IDisposable
+@inject AppText T
+@inject LanguageState Language
+@inject CatalogState Catalog
+
+<div class="nav-wrap">
+    <MudNavMenu Bordered="true" Color="Color.Primary" Class="pt-2">
+        <MudNavLink Href="" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.SpaceDashboard">@T["Nav_Dashboard"]</MudNavLink>
+
+        @if (Catalog.Current.For(User).Any())
+        {
+            <MudNavGroup Title="@T["Nav_DataEntry"]" Icon="@Icons.Material.Filled.EditNote" Expanded="true">
+                @foreach (var m in Catalog.Current.For(User))
+                {
+                    <MudNavLink Href="@m.EntryUrl" Match="NavLinkMatch.Prefix" Icon="@m.IconSvg">@T.ModuleShort(m)</MudNavLink>
+                }
+            </MudNavGroup>
+        }
+
+        <MudNavGroup Title="@T["Nav_Reports"]" Icon="@Icons.Material.Filled.Assessment" Expanded="true">
+            <MudNavLink Href="records" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.ManageSearch">@T["Nav_Records"]</MudNavLink>
+            @if (User.MayPrintLetter)
+            {
+                <MudNavLink Href="letter" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Description">@T["Nav_Letter"]</MudNavLink>
+            }
+            @if (User.IsAdmin)
+            {
+                <MudNavLink Href="reports/summary" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.TableView">@T["Nav_Summary"]</MudNavLink>
+            }
+        </MudNavGroup>
+
+        @if (User.IsAdmin)
+        {
+            <MudNavGroup Title="@T["Nav_Admin"]" Icon="@Icons.Material.Filled.AdminPanelSettings" Expanded="true">
+                <MudNavLink Href="admin/progress-excel" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.SyncAlt">@T["Nav_ProgressExcel"]</MudNavLink>
+                <MudNavLink Href="admin/users" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.People">@T["Nav_Users"]</MudNavLink>
+                <MudNavLink Href="admin/items" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Category">@T["Nav_Items"]</MudNavLink>
+                <MudNavLink Href="admin/report-settings" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Tune">@T["Nav_ReportSettings"]</MudNavLink>
+            </MudNavGroup>
+        }
+
+        <MudNavGroup Title="@T["Nav_Account"]" Icon="@Icons.Material.Filled.Person">
+            <MudNavLink Href="account/password" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Key">@T["Nav_ChangePassword"]</MudNavLink>
+            <MudNavLink OnClick="OnLogout" Icon="@Icons.Material.Filled.Logout" IconColor="Color.Error">@T["Nav_Logout"]</MudNavLink>
+        </MudNavGroup>
+    </MudNavMenu>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public UserInfo User { get; set; } = default!;
+    [Parameter] public EventCallback OnLogout { get; set; }
+
+    protected override void OnInitialized()
+    {
+        Language.CultureChanged += OnChanged;
+        Catalog.Changed += OnChanged;
+    }
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Language.CultureChanged -= OnChanged;
+        Catalog.Changed -= OnChanged;
+    }
+}

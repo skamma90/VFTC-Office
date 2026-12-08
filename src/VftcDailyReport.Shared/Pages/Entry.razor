@@ -1,0 +1,291 @@
+@page "/entry/{ModuleKey}"
+@inherits AppPageBase
+@inject IEntryService Entries
+@inject IRecordEvents Events
+@inject IDialogService Dialogs
+
+@if (_module is null)
+{
+    <NotAllowed Message="@T["Error_UnknownModule", ModuleKey]" />
+}
+else if (CurrentUser?.HasModule(_module.Key) != true)
+{
+    <NotAllowed />
+}
+else
+{
+    <PageTitle>@T.ModuleShort(_module) · @T["Nav_DataEntry"]</PageTitle>
+
+    <PageHeader Title="@T.ModuleTitle(_module)" Subtitle="@T.ModuleHint(_module)" Icon="@_module.IconSvg" Color="@_module.Color">
+        <Actions>
+            <MudButton Href="@_module.RecordsUrl" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.ManageSearch">@T["Nav_Records"]</MudButton>
+        </Actions>
+    </PageHeader>
+
+    <MudGrid Spacing="3">
+        @* ── Entry form ── *@
+        <MudItem xs="12" md="4">
+            <MudPaper Class="@($"pa-4 panel {(_editing is null ? "" : "panel-editing")}")" Elevation="0">
+                <div class="panel-title">
+                    <MudIcon Icon="@(_editing is null ? Icons.Material.Filled.AddCircle : Icons.Material.Filled.Edit)"
+                             Color="@(_editing is null ? Color.Primary : Color.Warning)" />
+                    <span>@(_editing is null ? T["Entry_New"] : T["Entry_Edit"])</span>
+                </div>
+
+                @if (!CanWriteDay)
+                {
+                    <MudAlert Severity="Severity.Info" Dense="true" Class="mb-3">@T["Entry_OnlyToday"]</MudAlert>
+                }
+
+                <EditForm Model="_values" OnSubmit="SaveAsync">
+                    <MudStack Spacing="3">
+                        <MudText Typo="Typo.caption" Class="muted">
+                            @T["Entry_ForDay"]: <b>@T.DateLong(_editing?.EntryDate ?? _day)</b>
+                        </MudText>
+                        @foreach (var f in _module.Fields)
+                        {
+                            var field = f;
+                            <MudNumericField T="decimal?" Value="_values[field.Key]"
+                                             ValueChanged="v => _values[field.Key] = v"
+                                             Label="@(T.FieldLabel(_module, field) + (field.Required && !_module.AtLeastOneField ? " *" : ""))"
+                                             Variant="Variant.Outlined" Min="0" HideSpinButtons="true"
+                                             Disabled="!CanWriteDay" Immediate="true"
+                                             Adornment="@(_module.IsCurrency ? Adornment.Start : Adornment.None)"
+                                             AdornmentText="@(_module.IsCurrency ? T["Currency"] : null)" />
+                        }
+                        <MudStack Row="true" Spacing="2">
+                            @if (_editing is not null)
+                            {
+                                <MudButton Variant="Variant.Outlined" OnClick="CancelEdit">@T["Cancel"]</MudButton>
+                            }
+                            <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled"
+                                       Color="@(_editing is null ? Color.Primary : Color.Warning)" FullWidth="true"
+                                       Disabled="_saving || !CanWriteDay"
+                                       StartIcon="@(_editing is null ? Icons.Material.Filled.Save : Icons.Material.Filled.Check)">
+                                @(_editing is null ? T["Submit"] : T["Update"])
+                            </MudButton>
+                        </MudStack>
+                        @if (_module.AtLeastOneField)
+                        {
+                            <MudText Typo="Typo.caption" Class="muted">@T["Entry_AtLeastOne"]</MudText>
+                        }
+                    </MudStack>
+                </EditForm>
+            </MudPaper>
+        </MudItem>
+
+        @* ── Records of the chosen day ── *@
+        <MudItem xs="12" md="8">
+            <MudPaper Class="pa-4 panel" Elevation="0">
+                <div class="panel-title panel-title-wrap">
+                    <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" Color="Color.Primary" />
+                    <span>@(_day == OfficeDates.Today ? T["Entry_TodayRecords"] : T["Entry_DayRecords", T.Date(_day)])</span>
+                    <MudSpacer />
+                    <div class="day-picker">
+                        <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Size="Size.Small" OnClick="() => ShiftDayAsync(-1)" title="@T["PreviousDay"]" />
+                        <BsDateField Value="_day" ValueChanged="SetDayAsync" Max="OfficeDates.Today" Class="day-picker-field" />
+                        <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" OnClick="() => ShiftDayAsync(1)"
+                                       Disabled="_day >= OfficeDates.Today" title="@T["NextDay"]" />
+                        @if (_day != OfficeDates.Today)
+                        {
+                            <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="() => SetDayAsync(OfficeDates.Today)">@T["Today"]</MudButton>
+                        }
+                    </div>
+                </div>
+
+                @if (_loading)
+                {
+                    <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="mb-2" />
+                }
+
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>@T["Col_Time"]</th>
+                                @foreach (var f in _module.Fields)
+                                {
+                                    <th class="num">@T.ColumnLabel(_module, f)</th>
+                                }
+                                @if (_module.Fields.Count > 1)
+                                {
+                                    <th class="num">@T["Col_Total"]</th>
+                                }
+                                <th>@T["Col_EnteredBy"]</th>
+                                <th class="actions"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (_rows.Count == 0)
+                            {
+                                <tr><td colspan="@(_module.Fields.Count + 4)" class="empty">@T["Entry_NoRecords"]</td></tr>
+                            }
+                            @foreach (var row in _rows)
+                            {
+                                <tr class="@(_editing?.Id == row.Id ? "row-editing" : null)">
+                                    <td class="muted">@OfficeDates.Time(row.CreatedAtUtc)</td>
+                                    @foreach (var f in _module.Fields)
+                                    {
+                                        <td class="num">@T.Num(row.Get(f.Key))</td>
+                                    }
+                                    @if (_module.Fields.Count > 1)
+                                    {
+                                        <td class="num strong">@T.Num(row.Total)</td>
+                                    }
+                                    <td>
+                                        @row.CreatedByName
+                                        @if (row.UpdatedByName is not null)
+                                        {
+                                            <div class="muted small">@T["Edited_By", row.UpdatedByName]</div>
+                                        }
+                                    </td>
+                                    <td class="actions">
+                                        @if (CanEdit(row))
+                                        {
+                                            <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" Color="Color.Warning"
+                                                           OnClick="() => StartEdit(row)" title="@T["Edit"]" />
+                                        }
+                                        @if (IsAdmin)
+                                        {
+                                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error"
+                                                           OnClick="() => DeleteAsync(row)" title="@T["Delete"]" />
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                        @if (_rows.Count > 1)
+                        {
+                            <tfoot>
+                                <tr>
+                                    <td>@T["Col_Total"]</td>
+                                    @foreach (var f in _module.Fields)
+                                    {
+                                        <td class="num">@T.Num(_rows.Sum(r => r.Get(f.Key)))</td>
+                                    }
+                                    @if (_module.Fields.Count > 1)
+                                    {
+                                        <td class="num">@T.Num(_rows.Sum(r => r.Total))</td>
+                                    }
+                                    <td colspan="2"></td>
+                                </tr>
+                            </tfoot>
+                        }
+                    </table>
+                </div>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}
+
+@code {
+    [Parameter] public string ModuleKey { get; set; } = "";
+
+    private ModuleDefinition? _module;
+    private DateOnly _day = OfficeDates.Today;
+    private Dictionary<string, decimal?> _values = [];
+    private IReadOnlyList<EntryDto> _rows = [];
+    private EntryDto? _editing;
+    private bool _loading, _saving;
+
+    /// <summary>Admins may record against any past day; others only today.</summary>
+    private bool CanWriteDay => IsAdmin || (_editing?.EntryDate ?? _day) == OfficeDates.Today;
+    private bool CanEdit(EntryDto row) => IsAdmin || row.EntryDate == OfficeDates.Today;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        Events.Changed += OnRecordChanged;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var wanted = Items.Find(ModuleKey);
+        if (_module is not null && _module == wanted) return;
+        _module = wanted;
+        _day = OfficeDates.Today;
+        ResetForm();
+        _rows = [];
+        if (_module is not null && CurrentUser?.HasModule(_module.Key) == true) await LoadAsync();
+    }
+
+    private void ResetForm()
+    {
+        _editing = null;
+        _values = _module?.Fields.ToDictionary(f => f.Key, _ => (decimal?)null) ?? [];
+    }
+
+    private async Task LoadAsync()
+    {
+        if (_module is null) return;
+        _loading = true;
+        await RunAsync(async () => _rows = (await Entries.GetAsync(_module.Key, _day, _day))
+            .OrderByDescending(r => r.CreatedAtUtc).ToList());
+        _loading = false;
+    }
+
+    private async Task SetDayAsync(DateOnly? day)
+    {
+        if (day is not { } d || d > OfficeDates.Today) return;
+        _day = d;
+        ResetForm();
+        await LoadAsync();
+    }
+
+    private Task ShiftDayAsync(int days) => SetDayAsync(_day.AddDays(days));
+
+    private void StartEdit(EntryDto row)
+    {
+        _editing = row;
+        _values = _module!.Fields.ToDictionary(f => f.Key, f => (decimal?)row.Get(f.Key));
+    }
+
+    private void CancelEdit() => ResetForm();
+
+    private async Task SaveAsync()
+    {
+        if (_module is null) return;
+        if (ModuleCatalog.Validate(_module, _values) is { } problem)
+        {
+            Error(T[problem]);
+            return;
+        }
+
+        _saving = true;
+        var input = new EntryInput { Module = _module.Key, Values = new(_values), EntryDate = _day };
+        var editing = _editing;
+        var ok = await RunAsync(async () =>
+        {
+            if (editing is null) await Entries.CreateAsync(input);
+            else await Entries.UpdateAsync(editing.Id, input);
+        }, editing is null ? T["Entry_Saved", T.ModuleShort(_module)] : T["Entry_Updated", T.ModuleShort(_module)]);
+        _saving = false;
+
+        if (ok)
+        {
+            ResetForm();
+            await LoadAsync();
+        }
+    }
+
+    private async Task DeleteAsync(EntryDto row)
+    {
+        var confirmed = await Dialogs.ShowMessageBoxAsync(
+            T["Delete_Title"], T["Delete_Confirm", T.Date(row.EntryDate), OfficeDates.Time(row.CreatedAtUtc)],
+            yesText: T["Delete"], cancelText: T["Cancel"]);
+        if (confirmed != true) return;
+        if (await RunAsync(() => Entries.DeleteAsync(row.Id), T["Delete_Done"]))
+        {
+            if (_editing?.Id == row.Id) ResetForm();
+            await LoadAsync();
+        }
+    }
+
+    private void OnRecordChanged(RecordChange change)
+    {
+        if (_module is null || change.Module != _module.Key || change.EntryDate != _day) return;
+        InvokeAsync(async () => { await LoadAsync(); StateHasChanged(); });
+    }
+
+    protected override void OnDispose() => Events.Changed -= OnRecordChanged;
+}
